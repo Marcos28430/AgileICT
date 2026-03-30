@@ -10,7 +10,7 @@ spring:
     # CONFIGURACIÓN TEMPORAL PARA DESARROLLO:
     # Usamos H2 en memoria para poder avanzar con entidades, repositorios y controladores
     # sin depender todavía de que PostgreSQL esté instalado y arrancado en local.
-    url: jdbc:h2:mem:agileictdb
+    url: jdbc:h2:file:./db/agileictdb
     driver-class-name: org.h2.Driver
     username: sa
     password:
