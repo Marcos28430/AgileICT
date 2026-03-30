@@ -10,7 +10,7 @@ public class HomeController {
     @GetMapping("/")
     public String home(Model model) {
         model.addAttribute("projectName", "AgileICT");
-        model.addAttribute("stack", "Spring Boot + Thymeleaf + Sequelize");
+        model.addAttribute("stack", "Spring Boot + Thymeleaf + JPA + H2");
         return "home/index";
     }
 }

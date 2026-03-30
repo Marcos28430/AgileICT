@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: agileict-backend
+
+  thymeleaf:
+    # Desactiva la caché de plantillas para que los cambios HTML se vean al instante en desarrollo
+    cache: false
+
+  datasource:
+    # CONFIGURACIÓN TEMPORAL PARA DESARROLLO:
+    # Usamos H2 en memoria para poder avanzar con entidades, repositorios y controladores
+    # sin depender todavía de que PostgreSQL esté instalado y arrancado en local.
+    url: jdbc:h2:mem:agileictdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+    # CONFIGURACIÓN REAL PREVISTA PARA POSTGRESQL (dejar comentada para retomarla después)
+    # url: jdbc:postgresql://localhost:5432/agileict_db
+    # username: agileict_user
+    # password: agileict_pass
+    # driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      # update crea/actualiza automáticamente las tablas a partir de las entidades JPA
+      ddl-auto: update
+    # Muestra por consola las consultas SQL generadas por Hibernate
+    show-sql: true
+
+  h2:
+    console:
+      # Habilita la consola web de H2 para inspeccionar la base de datos en desarrollo
+      enabled: true
+      path: /h2-console
+
+server:
+  port: 8080
