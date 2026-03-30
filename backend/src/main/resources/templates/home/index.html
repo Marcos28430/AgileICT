@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inicio | AgileICT</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}" />
+</head>
+<body>
+<div class="container">
+    <h1 th:text="${projectName}">AgileICT</h1>
+    <p>Proyecto inicial listo para trabajo en equipo.</p>
+    <p><strong>Stack:</strong> <span th:text="${stack}">Spring Boot + Thymeleaf + Sequelize</span></p>
+</div>
+</body>
+</html>
