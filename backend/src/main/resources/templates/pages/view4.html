@@ -7,12 +7,6 @@
             <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Dashboard ORG por especialidades</h1>
             <p class="text-sm text-slate-600">Desplaza horizontalmente para moverte entre especialidades. Cada columna contiene una grilla vertical con candidatos que encajan con ese foco tecnico.</p>
             <p class="text-xs font-medium text-slate-500">Sesion activa: <span class="text-slate-700" th:text="${emailUsuario}">usuario@correo.com</span></p>
-            <p th:if="${usingServerData}" class="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-                Fuente de datos: servidor (use_server=true)
-            </p>
-            <p th:unless="${usingServerData}" class="inline-flex rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
-                Fuente de datos: mocks (use_server=false)
-            </p>
         </header>
 
         <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-soft sm:p-5">
