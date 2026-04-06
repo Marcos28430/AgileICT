@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: base('Vista 4 - Dashboard grid', ~{::content}, ~{::scripts})}">
+<th:block th:fragment="content">
+    <section class="space-y-6">
+        <header class="space-y-2">
+            <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Dashboard ORG por especialidades</h1>
+            <p class="text-sm text-slate-600">Desplaza horizontalmente para moverte entre especialidades. Cada columna contiene una grilla vertical con candidatos que encajan con ese foco tecnico.</p>
+            <p class="text-xs font-medium text-slate-500">Sesion activa: <span class="text-slate-700" th:text="${emailUsuario}">usuario@correo.com</span></p>
+            <p th:if="${usingServerData}" class="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                Fuente de datos: servidor (use_server=true)
+            </p>
+            <p th:unless="${usingServerData}" class="inline-flex rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
+                Fuente de datos: mocks (use_server=false)
+            </p>
+        </header>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-soft sm:p-5">
+            <div class="mb-4 flex items-center justify-between gap-3">
+                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Scroll horizontal</p>
+                <div class="flex items-center gap-2">
+                    <button id="org-grid-left" type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition hover:bg-slate-100" aria-label="Ver columnas anteriores">
+                        &lt;
+                    </button>
+                    <button id="org-grid-right" type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition hover:bg-slate-100" aria-label="Ver columnas siguientes">
+                        &gt;
+                    </button>
+                </div>
+            </div>
+
+            <div id="org-dashboard-grid" class="overflow-x-auto pb-2">
+                <div class="grid auto-cols-[minmax(320px,360px)] grid-flow-col gap-4">
+                    <article
+                            th:each="column : ${orgSpecialtyColumns}"
+                            class="snap-start rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
+                        <header class="mb-3 flex items-start justify-between gap-3">
+                            <h2 class="text-base font-semibold text-slate-900" th:text="${column.specialty}">Especialidad</h2>
+                            <span class="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-slate-600" th:text="${column.openPositions}">2 vacantes</span>
+                        </header>
+
+                        <div class="grid max-h-[56vh] gap-3 overflow-y-auto pr-1">
+                            <article
+                                    th:each="profile : ${column.profiles}"
+                                    class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition hover:border-brand-300 hover:bg-brand-50/30">
+                                <div class="mb-2 flex items-start justify-between gap-2">
+                                    <div>
+                                        <p class="text-sm font-semibold text-slate-900" th:text="${profile.fullName}">Nombre Apellido</p>
+                                        <p class="text-xs text-slate-500" th:text="${profile.id}">ID-01</p>
+                                    </div>
+                                    <span class="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700" th:text="${profile.matchScore}">95%</span>
+                                </div>
+
+                                <p class="text-sm leading-5 text-slate-700" th:text="${profile.summary}">Resumen del perfil</p>
+
+                                <div class="mt-3 flex flex-wrap gap-2">
+                                    <span class="rounded-full bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600" th:text="${'Disponibilidad: ' + profile.availability}">Disponibilidad</span>
+                                </div>
+                            </article>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </section>
+</th:block>
+
+<th:block th:fragment="scripts">
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var grid = document.getElementById("org-dashboard-grid");
+            var left = document.getElementById("org-grid-left");
+            var right = document.getElementById("org-grid-right");
+
+            if (!grid) {
+                return;
+            }
+
+            var step = 360;
+
+            if (left) {
+                left.addEventListener("click", function () {
+                    grid.scrollBy({ left: -step, behavior: "smooth" });
+                });
+            }
+
+            if (right) {
+                right.addEventListener("click", function () {
+                    grid.scrollBy({ left: step, behavior: "smooth" });
+                });
+            }
+
+            grid.addEventListener("wheel", function (event) {
+                if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
+                    return;
+                }
+
+                event.preventDefault();
+                grid.scrollBy({ left: event.deltaY, behavior: "auto" });
+            }, { passive: false });
+        });
+    </script>
+</th:block>
+</html>

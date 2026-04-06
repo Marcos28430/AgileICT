@@ -1,15 +1,28 @@
 spring:
   application:
-    name: agileict-backend
+    name: app
 
   thymeleaf:
     cache: false
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/agileict_db
-    username: agileict_user
-    password: agileict_pass
+    url: jdbc:postgresql://localhost:5432/app?currentSchema=agileict
+    username: diego
+    password: 12345
     driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        default_schema: agileict
+        format_sql: true
 
 server:
   port: 8080
+
+use_server: false
+
+app:
+  upload-dir: uploads

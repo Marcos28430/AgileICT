@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<nav th:fragment="navbar" class="fixed inset-x-0 top-0 z-40 border-b border-slate-200/80 bg-white/95 shadow-sm backdrop-blur">
+    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <a th:href="@{/view1}" class="flex items-center gap-2 text-lg font-semibold tracking-tight text-slate-900">
+            <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-sm font-bold text-white">AI</span>
+            <span>AgileICT</span>
+        </a>
+
+        <div class="hidden items-center gap-2 md:flex">
+            <a th:href="@{/view1}" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900">Landing</a>
+            <a th:href="@{/view4}" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900">Dashboard</a>
+            <a th:href="@{/view8}" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900">Formulario</a>
+            <a th:href="@{/view9}" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900">Confirmacion</a>
+        </div>
+
+        <a sec:authorize="!isAuthenticated()" th:href="@{/view2}" class="inline-flex items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700">
+            Acceder
+        </a>
+
+        <div sec:authorize="isAuthenticated()" class="inline-flex items-center gap-2">
+            <a th:href="@{/perfil/editar}" class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100">
+                Modificar perfil
+            </a>
+            <form th:action="@{/logout}" method="post" class="inline-flex">
+                <button type="submit" class="inline-flex items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700">
+                    Cerrar sesion
+                </button>
+            </form>
+        </div>
+    </div>
+</nav>
+</body>
+</html>
