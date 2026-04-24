@@ -172,6 +172,24 @@ public class FrontendViewsController {
 
     @GetMapping("/view8")
     public String view8(Model model) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        
+        // Si no está autenticado, redirige a login
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return "redirect:/view2";
+        }
+        
+        // Verificar si es usuario UI
+        boolean isUI = authentication.getAuthorities().stream()
+                .map(auth -> auth.getAuthority())
+                .anyMatch("ROLE_UI"::equals);
+        
+        // Si es usuario UI, redirige a su dashboard
+        if (isUI) {
+            return "redirect:/view4-ui";
+        }
+        
+        // Solo ORG pueden ver el formulario avanzado
         model.addAttribute("sectorOptions", List.of(
                 "Fintech",
                 "Healthtech",

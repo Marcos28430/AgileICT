@@ -18,6 +18,9 @@ spring:
       hibernate:
         default_schema: agileict
         format_sql: true
+  sql:
+    init:
+      mode: always
 
 server:
   port: 8080

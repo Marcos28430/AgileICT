@@ -23,8 +23,6 @@
                     <div
                             th:each="empresa : ${empresasCompatibles}"
                             class="company-card w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-left transition duration-200 hover:border-brand-300 hover:bg-brand-50/40"
-                            role="button"
-                            tabindex="0"
                             th:attr="data-name=${empresa.name},data-message=${empresa.message}">
                         <div class="flex items-start gap-3">
                             <div class="company-icon inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-700 text-sm font-bold text-white transition duration-200" th:text="${empresa.initials}">NS</div>
@@ -64,8 +62,6 @@
                     <div
                             th:each="oferta : ${ofertasDirectas}"
                             class="company-card w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-left transition duration-200 hover:border-brand-300 hover:bg-brand-50/40"
-                            role="button"
-                            tabindex="0"
                             th:attr="data-name=${oferta.name},data-message=${oferta.message}">
                         <div class="flex items-start gap-3">
                             <div class="company-icon inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-700 text-sm font-bold text-white transition duration-200" th:text="${oferta.initials}">CM</div>
