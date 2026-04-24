@@ -28,10 +28,10 @@
         </div>
 
         <div class="flex justify-between">
-            <a sec:authorize="hasRole('ORG')" th:href="@{/view4}" class="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition duration-200 hover:bg-slate-50">
+            <a sec:authorize="hasRole('ORG')" th:href="@{/dashboard}" class="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition duration-200 hover:bg-slate-50">
                 Volver a dashboard ORG
             </a>
-            <a sec:authorize="hasRole('UI')" th:href="@{/view4-ui}" class="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition duration-200 hover:bg-slate-50">
+            <a sec:authorize="hasRole('UI')" th:href="@{/dashboard-ui}" class="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition duration-200 hover:bg-slate-50">
                 Volver a dashboard UI
             </a>
             <a th:href="@{/view6}" class="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition duration-200 hover:bg-slate-700">

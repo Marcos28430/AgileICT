@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout/base :: base('Vista 4 - Dashboard grid', ~{::content}, ~{::scripts})}">
+      th:replace="~{layout/base :: base('Dashboard | AgileICT', ~{::content}, ~{::scripts})}">
 <th:block th:fragment="content">
     <section class="space-y-6">
         <header class="space-y-2">
-            <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Dashboard ORG por especialidades</h1>
-            <p class="text-sm text-slate-600">Desplaza horizontalmente para moverte entre especialidades. Cada columna contiene una grilla vertical con candidatos que encajan con ese foco tecnico.</p>
+            <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Dashboard</h1>
+            <p class="text-sm text-slate-600">Explora los perfiles profesionales para cada área técnica. Navega por las especialidades para descubrir el talento.</p>
             <p class="text-xs font-medium text-slate-500">Sesion activa: <span class="text-slate-700" th:text="${emailUsuario}">usuario@correo.com</span></p>
         </header>
 
         <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-soft sm:p-5">
             <div class="mb-4 flex items-center justify-between gap-3">
-                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Scroll horizontal</p>
+                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Talentos</p>
                 <div class="flex items-center gap-2">
                     <button id="org-grid-left" type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition hover:bg-slate-100" aria-label="Ver columnas anteriores">
                         &lt;

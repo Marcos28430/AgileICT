@@ -11,6 +11,6 @@ public class HomeController {
     public String home(Model model) {
         model.addAttribute("projectName", "AgileICT");
         model.addAttribute("stack", "Spring Boot + Thymeleaf + JPA + H2");
-        return "pages/view1";
+        return "pages/inicio";
     }
 }

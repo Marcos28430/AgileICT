@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
-      th:replace="~{layout/base :: base('Vista 2 - Login', ~{::content}, ~{::scripts})}">
+      th:replace="~{layout/base :: base('Login | AgileICT', ~{::content}, ~{::scripts})}">
 <th:block th:fragment="content">
     <section class="mx-auto max-w-xl">
         <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-soft sm:p-8">
@@ -34,17 +34,17 @@
             </p>
 
             <p class="mt-5 text-center text-sm text-slate-600">
-                Aun no tienes cuenta?
-                <a href="#" class="font-semibold text-brand-700 hover:text-brand-800" onclick="alert('Por favor, selecciona tu tipo de usuario en la pagina anterior (UI o ORG)')">Registrate aqui</a>
+                ¿Aún no tienes cuenta? ¡Regístrate!
+                
             </p>
 
             <div class="mt-6 border-t border-slate-200 pt-6">
                 <p class="mb-4 text-center text-sm font-medium text-slate-700">¿Eres nuevo?</p>
                 <div class="grid gap-3 sm:grid-cols-2">
-                    <a th:href="@{/view3(tipo='ui')}" class="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 text-center">
+                    <a th:href="@{/registro(tipo='ui')}" class="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 text-center">
                         Registrarse como Usuario
                     </a>
-                    <a th:href="@{/view3-org}" class="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 text-center">
+                    <a th:href="@{/registro-org}" class="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 text-center">
                         Registrarse como Empresa
                     </a>
                 </div>

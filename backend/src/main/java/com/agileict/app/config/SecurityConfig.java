@@ -40,10 +40,10 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/",
-                                "/view1",
-                                "/view2",
-                                "/view3",
-                                "/view3-org",
+                                "/inicio",
+                                "/login",
+                                "/registro",
+                                "/registro-org",
                                 "/registro/ui",
                                 "/registro/org",
                                 "/css/**",
@@ -55,17 +55,17 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
-                        .loginPage("/view2")
+                        .loginPage("/login")
                         .loginProcessingUrl("/login")
                         .usernameParameter("email")
                         .passwordParameter("password")
                         .successHandler(customAuthSuccessHandler)
-                        .failureUrl("/view2?error")
+                        .failureUrl("/login?error")
                         .permitAll()
                 )
                 .logout(logout -> logout
                         .logoutUrl("/logout")
-                        .logoutSuccessUrl("/view2?logout")
+                        .logoutSuccessUrl("/login?logout")
                         .invalidateHttpSession(true)
                         .deleteCookies("JSESSIONID")
                 );

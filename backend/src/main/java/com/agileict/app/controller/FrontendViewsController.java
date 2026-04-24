@@ -9,7 +9,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 
@@ -25,20 +27,20 @@ public class FrontendViewsController {
                 this.usuarioAppService = usuarioAppService;
         }
 
-    @GetMapping("/view1")
-    public String view1() {
-        return "pages/view1";
+    @GetMapping("/inicio")
+    public String inicio() {
+        return "pages/inicio";
     }
 
-        @GetMapping("/view2")
-        public String view2(@RequestParam(defaultValue = "ui") String tipo, Model model) {
+        @GetMapping("/login")
+        public String login(@RequestParam(defaultValue = "ui") String tipo, Model model) {
                 String tipoNormalizado = "org".equalsIgnoreCase(tipo) ? "org" : "ui";
                 model.addAttribute("tipo", tipoNormalizado);
-        return "pages/view2";
+        return "pages/login";
     }
 
-    @GetMapping("/view3")
-        public String view3(
+    @GetMapping("/registro")
+        public String registro(
                         @RequestParam(defaultValue = "ui") String tipo,
                         @RequestParam(required = false) String modalidad,
                         Model model) {
@@ -58,7 +60,7 @@ public class FrontendViewsController {
                                         "QA Automation",
                                         "DevOps"
                         ));
-                        return "pages/view3-org";
+                        return "pages/registro-org";
                 }
 
         if (!model.containsAttribute("registroUIDto")) {
@@ -81,11 +83,11 @@ public class FrontendViewsController {
                 "15 dias",
                 "30 dias"
         ));
-        return "pages/view3";
+        return "pages/registro";
     }
 
-        @GetMapping("/view3-org")
-        public String view3Org(@RequestParam(required = false) String modalidad, Model model) {
+        @GetMapping("/registro-org")
+        public String registroOrg(@RequestParam(required = false) String modalidad, Model model) {
                 model.addAttribute("tipo", "org");
                 model.addAttribute("modalidadSeleccionada", modalidad);
                 if (!model.containsAttribute("registroOrgDto")) {
@@ -99,11 +101,11 @@ public class FrontendViewsController {
                                 "QA Automation",
                                 "DevOps"
                 ));
-                return "pages/view3-org";
+                return "pages/registro-org";
         }
 
-        @GetMapping("/view4")
-        public String view4(
+        @GetMapping("/dashboard")
+        public String dashboard(
                         @RequestParam(defaultValue = "org") String tipo,
                         @RequestParam(required = false) String modalidad,
                         Model model) {
@@ -121,7 +123,7 @@ public class FrontendViewsController {
                                 model.addAttribute("ofertasDirectas", getUiDirectOffersMock());
                         }
                         model.addAttribute("emailUsuario", obtenerEmailUsuarioLogado());
-                        return "pages/view4-ui";
+                        return "pages/dashboard-ui";
                 }
 
                 model.addAttribute("usingServerData", useServer);
@@ -131,11 +133,11 @@ public class FrontendViewsController {
                         model.addAttribute("orgSpecialtyColumns", getOrgSpecialtyColumnsMock());
                 }
                 model.addAttribute("emailUsuario", obtenerEmailUsuarioLogado());
-                return "pages/view4";
+                return "pages/dashboard";
     }
 
-        @GetMapping("/view4-ui")
-        public String view4Ui(@RequestParam(required = false) String modalidad, Model model) {
+        @GetMapping("/dashboard-ui")
+        public String dashboardUi(@RequestParam(required = false) String modalidad, Model model) {
                 model.addAttribute("tipo", "ui");
                 model.addAttribute("modalidadSeleccionada", modalidad);
                 model.addAttribute("usingServerData", useServer);
@@ -149,7 +151,7 @@ public class FrontendViewsController {
                 }
 
                 model.addAttribute("emailUsuario", obtenerEmailUsuarioLogado());
-                return "pages/view4-ui";
+                return "pages/dashboard-ui";
         }
 
     @GetMapping("/view5")
@@ -170,13 +172,13 @@ public class FrontendViewsController {
         return "pages/view7";
     }
 
-    @GetMapping("/view8")
-    public String view8(Model model) {
+    @GetMapping("/formulario")
+    public String formulario(Model model) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         
         // Si no está autenticado, redirige a login
         if (authentication == null || !authentication.isAuthenticated()) {
-            return "redirect:/view2";
+            return "redirect:/login";
         }
         
         // Verificar si es usuario UI
@@ -186,7 +188,7 @@ public class FrontendViewsController {
         
         // Si es usuario UI, redirige a su dashboard
         if (isUI) {
-            return "redirect:/view4-ui";
+            return "redirect:/dashboard-ui";
         }
         
         // Solo ORG pueden ver el formulario avanzado
@@ -213,18 +215,47 @@ public class FrontendViewsController {
                 "Ingles B2",
                 "Ingles C1"
         ));
-        return "pages/view8";
+        return "pages/formulario";
     }
 
-    @GetMapping("/view9")
-    public String view9(Model model) {
+    // --- NUEVO: MÉTODO POST PARA PROCESAR EL FORMULARIO ---
+    @PostMapping("/formulario")
+    public String procesarFormulario(RedirectAttributes redirectAttributes) {
+        // Aquí en el futuro recogerás los datos del form y los guardarás en la base de datos
+        
+        // Creamos la "llave" temporal que le da permiso para ver la confirmación
+        redirectAttributes.addFlashAttribute("formularioCompletado", true);
+        
+        // Redirigimos a la vista 9 (que es tu confirmación)
+        return "redirect:/confirmar"; 
+    }
+
+    @GetMapping("/confirmar")
+    public String confirmar(Model model) {
+        // COMPROBACIÓN DE SEGURIDAD: 
+        // Si no trae la llave del formulario, lo mandamos de vuelta
+        if (!model.containsAttribute("formularioCompletado")) {
+            return "redirect:/formulario";
+        }
+
+        // Si trae la llave, cargamos los datos normalmente
         model.addAttribute("resumenItems", List.of(
                 new SummaryData("Posicion", "Product Designer"),
                 new SummaryData("Empresa", "Nova Systems"),
                 new SummaryData("Modalidad", "Hibrido"),
                 new SummaryData("Estado", "Pendiente de envio")
         ));
-        return "pages/view9";
+        return "pages/confirmar";
+    }
+
+    // --- NUEVO: MÉTODO POST PARA FINALIZAR EL ENVÍO Y VOLVER AL DASHBOARD ---
+    @PostMapping("/finalizar-formulario")
+    public String finalizarFormulario() {
+        // Aquí es donde en el futuro guardarás la oferta final validada en BBDD
+        System.out.println("Solicitud final enviada, redirigiendo al dashboard...");
+        
+        // Redirigir al dashboard para cerrar el flujo de trabajo limpiamente
+        return "redirect:/dashboard"; 
     }
 
     private List<SectionData> getDashboardSections() {

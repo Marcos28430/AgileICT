@@ -51,7 +51,7 @@ public class PerfilController {
             }
         }
 
-        return "pages/view-perfil";
+        return "pages/perfil";
     }
 
     @PostMapping("/editar/ui")
@@ -68,7 +68,7 @@ public class PerfilController {
         if (bindingResult.hasErrors()) {
             model.addAttribute("userType", "ui");
             model.addAttribute("emailUsuario", usuario.getEmail());
-            return "pages/view-perfil";
+            return "pages/perfil";
         }
 
         try {
@@ -80,7 +80,7 @@ public class PerfilController {
             bindingResult.rejectValue("fotoUiActual", "fotoUiActual.invalid", ex.getMessage());
             model.addAttribute("userType", "ui");
             model.addAttribute("emailUsuario", usuario.getEmail());
-            return "pages/view-perfil";
+            return "pages/perfil";
         }
     }
 
@@ -98,7 +98,7 @@ public class PerfilController {
         if (bindingResult.hasErrors()) {
             model.addAttribute("userType", "org");
             model.addAttribute("emailUsuario", usuario.getEmail());
-            return "pages/view-perfil";
+            return "pages/perfil";
         }
 
         try {
@@ -110,7 +110,7 @@ public class PerfilController {
             bindingResult.rejectValue("logoOrgActual", "logoOrgActual.invalid", ex.getMessage());
             model.addAttribute("userType", "org");
             model.addAttribute("emailUsuario", usuario.getEmail());
-            return "pages/view-perfil";
+            return "pages/perfil";
         }
     }
 

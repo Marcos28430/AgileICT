@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout/base :: base('Vista 9 - Confirmacion', ~{::content}, ~{::scripts})}">
+      th:replace="~{layout/base :: base('Confirmar | AgileICT', ~{::content}, ~{::scripts})}">
 <th:block th:fragment="content">
     <section class="mx-auto max-w-3xl space-y-6">
         <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-soft sm:p-8">
@@ -8,7 +8,7 @@
                 <div class="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-600 text-sm font-bold text-white">OK</div>
                 <div>
                     <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Resumen previo al envio</h1>
-                    <p class="text-sm text-slate-600">Valida los datos antes de enviar la solicitud final al backend.</p>
+                    <p class="text-sm text-slate-600">Valida los datos antes de enviar la solicitud final.</p>
                 </div>
             </div>
 
@@ -20,7 +20,7 @@
             </div>
         </article>
 
-        <form class="rounded-2xl border border-slate-200 bg-white p-6 shadow-soft sm:p-8" th:action="@{/view1}" method="get">
+        <form class="rounded-2xl border border-slate-200 bg-white p-6 shadow-soft sm:p-8" th:action="@{/finalizar-formulario}" method="POST">
             <div class="grid gap-5 md:grid-cols-2">
                 <div th:replace="~{fragments/form :: textField('Responsable de validacion', 'responsable', 'text', 'Ej. Marta Diaz', true)}"></div>
                 <div th:replace="~{fragments/form :: textField('Email de confirmacion', 'emailConfirmacion', 'email', 'responsable@empresa.com', true)}"></div>
@@ -31,7 +31,7 @@
             <div class="mt-5" th:replace="~{fragments/form :: textAreaField('Notas finales', 'notasFinales', 'Incluye cualquier condicion adicional para cerrar la solicitud.')}"></div>
 
             <div class="mt-6 flex items-center justify-between gap-3">
-                <a th:href="@{/view8}" class="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition duration-200 hover:bg-slate-50">
+                <a th:href="@{/formulario}" class="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition duration-200 hover:bg-slate-50">
                     Volver al formulario
                 </a>
                 <button type="submit" class="rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white transition duration-200 hover:bg-brand-700">

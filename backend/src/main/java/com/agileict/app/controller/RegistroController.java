@@ -36,7 +36,7 @@ public class RegistroController {
     public String getRegistroUi(Model model) {
         model.addAttribute("registroUIDto", new RegistroUIDto());
         cargarOpcionesRegistroUi(model);
-        return "pages/view3";
+        return "pages/registro";
     }
 
     @PostMapping("/ui")
@@ -47,16 +47,16 @@ public class RegistroController {
         cargarOpcionesRegistroUi(model);
 
         if (bindingResult.hasErrors()) {
-            return "pages/view3";
+            return "pages/registro";
         }
 
         try {
             UsuarioApp usuario = usuarioAppService.registrarUI(registroUIDto);
             autoLogin(request, usuario);
-            return "redirect:/view4-ui";
+            return "redirect:/dashboard-ui";
         } catch (EmailYaExisteException ex) {
             bindingResult.rejectValue("email", "email.exists", ex.getMessage());
-            return "pages/view3";
+            return "pages/registro";
         }
     }
 
@@ -64,7 +64,7 @@ public class RegistroController {
     public String getRegistroOrg(Model model) {
         model.addAttribute("registroOrgDto", new RegistroOrgDto());
         cargarOpcionesRegistroOrg(model);
-        return "pages/view3-org";
+        return "pages/registro-org";
     }
 
     @PostMapping("/org")
@@ -75,16 +75,16 @@ public class RegistroController {
         cargarOpcionesRegistroOrg(model);
 
         if (bindingResult.hasErrors()) {
-            return "pages/view3-org";
+            return "pages/registro-org";
         }
 
         try {
             UsuarioApp usuario = usuarioAppService.registrarOrg(registroOrgDto);
             autoLogin(request, usuario);
-            return "redirect:/view4";
+            return "redirect:/dashboard";
         } catch (EmailYaExisteException ex) {
             bindingResult.rejectValue("email", "email.exists", ex.getMessage());
-            return "pages/view3-org";
+            return "pages/registro-org";
         }
     }
 

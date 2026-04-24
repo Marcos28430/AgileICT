@@ -12,21 +12,22 @@ TRUNCATE TABLE agileict.usuario_app RESTART IDENTITY CASCADE;
 
 INSERT INTO agileict.empresa (cif, email, nombre, password_hash)
 VALUES
-('A12345678', 'rrhh@telefonica.com', 'Telefónica', 'Password123'),
-('B12345678', 'rrhh@indra.com', 'Indra', 'Password123'),
-('C12345678', 'rrhh@accenture.com', 'Accenture', 'Password123'),
-('D12345678', 'rrhh@nttdata.com', 'NTT DATA', 'Password123'),
-('E12345678', 'rrhh@deloitte.com', 'Deloitte', 'Password123'),
-('F12345678', 'rrhh@everis.com', 'Everis', 'Password123'),
-('G12345678', 'rrhh@vodafone.com', 'Vodafone', 'Password123'),
-('H12345678', 'rrhh@orange.com', 'Orange', 'Password123'),
-('I12345678', 'rrhh@bbva.com', 'BBVA Tech', 'Password123'),
-('J12345678', 'rrhh@santander.com', 'Santander Tecnología', 'Password123'),
-('K12345678', 'rrhh@ibm.com', 'IBM', 'Password123'),
-('L12345678', 'rrhh@oracle.com', 'Oracle', 'Password123'),
-('M12345678', 'rrhh@amazon.com', 'Amazon Web Services', 'Password123'),
-('N12345678', 'rrhh@google.com', 'Google Cloud', 'Password123'),
-('O12345678', 'rrhh@microsoft.com', 'Microsoft', 'Password123');
+('A12345678', 'rrhh@telefonica.com', 'Telefónica', '$2a$12$pmduvpzddHbxQY.OS7nMqe4VFdEONttsnfPU5O16OxG7pq6TrJkqa'),
+('B12345678', 'rrhh@indra.com', 'Indra', '$2a$12$pmduvpzddHbxQY.OS7nMqe4VFdEONttsnfPU5O16OxG7pq6TrJkqa'),
+('C12345678', 'rrhh@accenture.com', 'Accenture', '$2a$12$pmduvpzddHbxQY.OS7nMqe4VFdEONttsnfPU5O16OxG7pq6TrJkqa'),
+('D12345678', 'rrhh@nttdata.com', 'NTT DATA', '$2a$12$pmduvpzddHbxQY.OS7nMqe4VFdEONttsnfPU5O16OxG7pq6TrJkqa'),
+('E12345678', 'rrhh@deloitte.com', 'Deloitte', '$2a$12$pmduvpzddHbxQY.OS7nMqe4VFdEONttsnfPU5O16OxG7pq6TrJkqa'),
+('F12345678', 'rrhh@everis.com', 'Everis', '$2a$12$pmduvpzddHbxQY.OS7nMqe4VFdEONttsnfPU5O16OxG7pq6TrJkqa'),
+('G12345678', 'rrhh@vodafone.com', 'Vodafone', '$2a$12$pmduvpzddHbxQY.OS7nMqe4VFdEONttsnfPU5O16OxG7pq6TrJkqa'),
+('H12345678', 'rrhh@orange.com', 'Orange', '$2a$12$pmduvpzddHbxQY.OS7nMqe4VFdEONttsnfPU5O16OxG7pq6TrJkqa'),
+('I12345678', 'rrhh@bbva.com', 'BBVA Tech', '$2a$12$pmduvpzddHbxQY.OS7nMqe4VFdEONttsnfPU5O16OxG7pq6TrJkqa'),
+('J12345678', 'rrhh@santander.com', 'Santander Tecnología', '$2a$12$pmduvpzddHbxQY.OS7nMqe4VFdEONttsnfPU5O16OxG7pq6TrJkqa'),
+('K12345678', 'rrhh@ibm.com', 'IBM', '$2a$12$pmduvpzddHbxQY.OS7nMqe4VFdEONttsnfPU5O16OxG7pq6TrJkqa'),
+('L12345678', 'rrhh@oracle.com', 'Oracle', '$2a$12$pmduvpzddHbxQY.OS7nMqe4VFdEONttsnfPU5O16OxG7pq6TrJkqa'),
+('M12345678', 'rrhh@amazon.com', 'Amazon Web Services', '$2a$12$pmduvpzddHbxQY.OS7nMqe4VFdEONttsnfPU5O16OxG7pq6TrJkqa'),
+('N12345678', 'rrhh@google.com', 'Google Cloud', '$2a$12$pmduvpzddHbxQY.OS7nMqe4VFdEONttsnfPU5O16OxG7pq6TrJkqa'),
+('O12345678', 'rrhh@microsoft.com', 'Microsoft', '$2a$12$pmduvpzddHbxQY.OS7nMqe4VFdEONttsnfPU5O16OxG7pq6TrJkqa');
+
 
 --INSERT PROFESIONAL
 
@@ -105,54 +106,40 @@ VALUES
 INSERT INTO agileict.profesionaltic
 (email, modalidad, nif, nombre, password_hash, telefono, perfil_profesional_id)
 VALUES
-('pedro@gmail.com', 'Híbrido', '12345678A', 'Pedro de la Horra', 'Profesional123', '600111111', 1),
-('juan@gmail.com', 'Remoto', '12345678B', 'Juan García', 'Profesional123', '600222222', 2),
-('laura@gmail.com', 'Presencial', '12345678C', 'Laura Sánchez', 'Profesional123', '600333333', 3),
-('marta@gmail.com', 'Remoto', '12345678D', 'Marta López', 'Profesional123', '600444444', 4),
-('carlos@gmail.com', 'Híbrido', '12345678E', 'Carlos Ruiz', 'Profesional123', '600555555', 5),
-('ana@gmail.com', 'Remoto', '12345678F', 'Ana Martín', 'Profesional123', '600666666', 6),
-('david@gmail.com', 'Presencial', '12345678G', 'David Torres', 'Profesional123', '600777777', 7),
-('lucia@gmail.com', 'Híbrido', '12345678H', 'Lucía Fernández', 'Profesional123', '600888888', 8),
-('sergio@gmail.com', 'Remoto', '12345678I', 'Sergio Romero', 'Profesional123', '600999999', 9),
-('elena@gmail.com', 'Presencial', '12345678J', 'Elena Gil', 'Profesional123', '600101010', 10);
+('pedro@gmail.com', 'Híbrido', '12345678A', 'Pedro de la Horra', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', '600111111', 1),
+('juan@gmail.com', 'Remoto', '12345678B', 'Juan García', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', '600222222', 2),
+('laura@gmail.com', 'Presencial', '12345678C', 'Laura Sánchez', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', '600333333', 3),
+('marta@gmail.com', 'Remoto', '12345678D', 'Marta López', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', '600444444', 4),
+('carlos@gmail.com', 'Híbrido', '12345678E', 'Carlos Ruiz', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', '600555555', 5),
+('ana@gmail.com', 'Remoto', '12345678F', 'Ana Martín', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', '600666666', 6),
+('david@gmail.com', 'Presencial', '12345678G', 'David Torres', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', '600777777', 7),
+('lucia@gmail.com', 'Híbrido', '12345678H', 'Lucía Fernández', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', '600888888', 8),
+('sergio@gmail.com', 'Remoto', '12345678I', 'Sergio Romero', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', '600999999', 9),
+('elena@gmail.com', 'Presencial', '12345678J', 'Elena Gil', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', '600101010', 10);
 
-
---INSERT USUARIO APP
+--INSERT USUARIO_APP
 
 INSERT INTO agileict.usuario_app
 (created_at, descripcion_org, descripcion_ui, detalle_academico, email, experiencia_laboral, foto_ui_path, logo_org_path, nombre_ui, password, perfiles_buscados_org, user_type, empresa_id, profesional_id)
 VALUES
 
 -- EMPRESAS
-(NOW(), 'Empresa líder en telecomunicaciones', NULL, NULL, 'rrhh@telefonica.com', NULL, NULL, '/logos/telefonica.png', 'Telefonica RRHH', 'Password123', 'Backend, Cloud, Redes', 'ORG', 1, NULL),
-
-(NOW(), 'Consultoría tecnológica internacional', NULL, NULL, 'rrhh@indra.com', NULL, NULL, '/logos/indra.png', 'Indra Jobs', 'Password123', 'QA, DevOps, Java', 'ORG', 2, NULL),
-
-(NOW(), 'Transformación digital y consultoría', NULL, NULL, 'talent@accenture.com', NULL, NULL, '/logos/accenture.png', 'Accenture Talent', 'Password123', 'Frontend, FullStack', 'ORG', 3, NULL),
-
-(NOW(), 'Servicios cloud e IT', NULL, NULL, 'hr@nttdata.com', NULL, NULL, '/logos/nttdata.png', 'NTT Data Careers', 'Password123', 'Cloud, Data, ML', 'ORG', 4, NULL),
-
-(NOW(), 'Consultoría estratégica global', NULL, NULL, 'rrhh@deloitte.com', NULL, NULL, '/logos/deloitte.png', 'Deloitte Careers', 'Password123', 'QA, Cloud, Ciberseguridad', 'ORG', 5, NULL),
-
-(NOW(), 'Operador internacional de telecomunicaciones', NULL, NULL, 'rrhh@vodafone.com', NULL, NULL, '/logos/vodafone.png', 'Vodafone Jobs', 'Password123', 'Redes, Backend, DevOps', 'ORG', 7, NULL),
+(NOW(), 'Empresa líder en telecomunicaciones', NULL, NULL, 'rrhh@telefonica.com', NULL, NULL, '/logos/telefonica.png', 'Telefonica RRHH', '$2a$12$pmduvpzddHbxQY.OS7nMqe4VFdEONttsnfPU5O16OxG7pq6TrJkqa', 'Backend, Cloud, Redes', 'ORG', 1, NULL),
+(NOW(), 'Consultoría tecnológica internacional', NULL, NULL, 'rrhh@indra.com', NULL, NULL, '/logos/indra.png', 'Indra Jobs', '$2a$12$pmduvpzddHbxQY.OS7nMqe4VFdEONttsnfPU5O16OxG7pq6TrJkqa', 'QA, DevOps, Java', 'ORG', 2, NULL),
+(NOW(), 'Transformación digital y consultoría', NULL, NULL, 'talent@accenture.com', NULL, NULL, '/logos/accenture.png', 'Accenture Talent', '$2a$12$pmduvpzddHbxQY.OS7nMqe4VFdEONttsnfPU5O16OxG7pq6TrJkqa', 'Frontend, FullStack', 'ORG', 3, NULL),
+(NOW(), 'Servicios cloud e IT', NULL, NULL, 'hr@nttdata.com', NULL, NULL, '/logos/nttdata.png', 'NTT Data Careers', '$2a$12$pmduvpzddHbxQY.OS7nMqe4VFdEONttsnfPU5O16OxG7pq6TrJkqa', 'Cloud, Data, ML', 'ORG', 4, NULL),
+(NOW(), 'Consultoría estratégica global', NULL, NULL, 'rrhh@deloitte.com', NULL, NULL, '/logos/deloitte.png', 'Deloitte Careers', '$2a$12$pmduvpzddHbxQY.OS7nMqe4VFdEONttsnfPU5O16OxG7pq6TrJkqa', 'QA, Cloud, Ciberseguridad', 'ORG', 5, NULL),
+(NOW(), 'Operador internacional de telecomunicaciones', NULL, NULL, 'rrhh@vodafone.com', NULL, NULL, '/logos/vodafone.png', 'Vodafone Jobs', '$2a$12$pmduvpzddHbxQY.OS7nMqe4VFdEONttsnfPU5O16OxG7pq6TrJkqa', 'Redes, Backend, DevOps', 'ORG', 7, NULL),
 
 -- PROFESIONALES
-(NOW(), NULL, 'Ingeniero Telecom especializado en redes', 'Grado en Ingeniería Telecom', 'pedro@gmail.com', '5 meses prácticas y proyectos', '/img/pedro.png', NULL, 'Pedro', 'Profesional123', NULL, 'UI', NULL, 1),
-
-(NOW(), NULL, 'Desarrollador Backend Java', 'Ingeniería Informática', 'juan@gmail.com', '2 años en backend', '/img/juan.png', NULL, 'Juan', 'Profesional123', NULL, 'UI', NULL, 2),
-
-(NOW(), NULL, 'Analista SOC y ciberseguridad', 'Máster en Ciberseguridad', 'laura@gmail.com', '1 año SOC', '/img/laura.png', NULL, 'Laura', 'Profesional123', NULL, 'UI', NULL, 3),
-
-(NOW(), NULL, 'Frontend React Developer', 'Bootcamp Full Stack', 'marta@gmail.com', '2 años frontend', '/img/marta.png', NULL, 'Marta', 'Profesional123', NULL, 'UI', NULL, 4),
-
-(NOW(), NULL, 'Cloud Engineer AWS', 'Ingeniería Software', 'carlos@gmail.com', '3 años cloud', '/img/carlos.png', NULL, 'Carlos', 'Profesional123', NULL, 'UI', NULL, 5),
-
-(NOW(), NULL, 'Data Engineer Python', 'Ingeniería de Datos', 'ana@gmail.com', '2 años ETL', '/img/ana.png', NULL, 'Ana', 'Profesional123', NULL, 'UI', NULL, 6),
-
-(NOW(), NULL, 'DevOps Engineer', 'Ingeniería Informática', 'david@gmail.com', '3 años en automatización CI/CD', '/img/david.png', NULL, 'David', 'Profesional123', NULL, 'UI', NULL, 7),
-
-(NOW(), NULL, 'Ingeniera de Redes', 'Ingeniería Telecomunicaciones', 'lucia@gmail.com', '2 años en redes Cisco', '/img/lucia.png', NULL, 'Lucía', 'Profesional123', NULL, 'UI', NULL, 8);
-
+(NOW(), NULL, 'Ingeniero Telecom especializado en redes', 'Grado en Ingeniería Telecom', 'pedro@gmail.com', '5 meses prácticas y proyectos', '/img/pedro.png', NULL, 'Pedro', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', NULL, 'UI', NULL, 1),
+(NOW(), NULL, 'Desarrollador Backend Java', 'Ingeniería Informática', 'juan@gmail.com', '2 años en backend', '/img/juan.png', NULL, 'Juan', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', NULL, 'UI', NULL, 2),
+(NOW(), NULL, 'Analista SOC y ciberseguridad', 'Máster en Ciberseguridad', 'laura@gmail.com', '1 año SOC', '/img/laura.png', NULL, 'Laura', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', NULL, 'UI', NULL, 3),
+(NOW(), NULL, 'Frontend React Developer', 'Bootcamp Full Stack', 'marta@gmail.com', '2 años frontend', '/img/marta.png', NULL, 'Marta', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', NULL, 'UI', NULL, 4),
+(NOW(), NULL, 'Cloud Engineer AWS', 'Ingeniería Software', 'carlos@gmail.com', '3 años cloud', '/img/carlos.png', NULL, 'Carlos', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', NULL, 'UI', NULL, 5),
+(NOW(), NULL, 'Data Engineer Python', 'Ingeniería de Datos', 'ana@gmail.com', '2 años ETL', '/img/ana.png', NULL, 'Ana', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', NULL, 'UI', NULL, 6),
+(NOW(), NULL, 'DevOps Engineer', 'Ingeniería Informática', 'david@gmail.com', '3 años en automatización CI/CD', '/img/david.png', NULL, 'David', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', NULL, 'UI', NULL, 7),
+(NOW(), NULL, 'Ingeniera de Redes', 'Ingeniería Telecomunicaciones', 'lucia@gmail.com', '2 años en redes Cisco', '/img/lucia.png', NULL, 'Lucía', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', NULL, 'UI', NULL, 8);
 
 --INSERT SOLICITUD RECLUTAMIENTO
 

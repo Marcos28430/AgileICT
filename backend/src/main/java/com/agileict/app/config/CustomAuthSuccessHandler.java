@@ -26,12 +26,12 @@ public class CustomAuthSuccessHandler implements AuthenticationSuccessHandler {
                 .anyMatch("ROLE_UI"::equals);
 
         if (isOrg) {
-            response.sendRedirect(request.getContextPath() + "/view4");
+            response.sendRedirect(request.getContextPath() + "/dashboard");
             return;
         }
 
         if (isUi) {
-            response.sendRedirect(request.getContextPath() + "/view4-ui");
+            response.sendRedirect(request.getContextPath() + "/dashboard-ui");
             return;
         }
 

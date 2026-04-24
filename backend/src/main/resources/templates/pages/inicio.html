@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout/base :: base('Vista 1 - Landing', ~{::content}, ~{::scripts})}">
+      th:replace="~{layout/base :: base('Inicio | AgileICT', ~{::content}, ~{::scripts})}">
 <th:block th:fragment="content">
     <section class="space-y-8">
         <header class="space-y-3 text-center">
@@ -16,8 +16,8 @@
         </header>
 
         <div class="grid gap-6 md:grid-cols-2">
-            <div th:replace="~{fragments/card :: featureCard('UI', 'Usuario individual', 'Explora ofertas, configura tu perfil y realiza candidaturas con un recorrido guiado.', 'Entrar como usuario', @{/view3(tipo='ui')})}"></div>
-            <div th:replace="~{fragments/card :: featureCard('ORG', 'Organizacion', 'Gestiona necesidades de talento, publica solicitudes y revisa suscripciones del servicio.', 'Entrar como organizacion', @{/view3-org})}"></div>
+            <div th:replace="~{fragments/card :: featureCard('UI', 'Usuario individual', 'Explora ofertas y configura tu perfil.', 'Entrar como usuario', @{/registro(tipo='ui')})}"></div>
+            <div th:replace="~{fragments/card :: featureCard('ORG', 'Organizacion', 'Gestiona necesidades de talento, publica solicitudes y revisa suscripciones del servicio.', 'Entrar como organizacion', @{/registro-org})}"></div>
         </div>
     </section>
 </th:block>
