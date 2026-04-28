@@ -3,6 +3,7 @@ package com.agileict.app.dto;
 public class SolicitudReclutamientoRequest {
     private Long empresaId;
     private Long perfilPuestoId;
+    private Long profesionalId;
     private String fechaSolicitud;
     private String estado;
     private String observaciones;
@@ -24,6 +25,14 @@ public class SolicitudReclutamientoRequest {
 
     public void setPerfilPuestoId(Long perfilPuestoId) {
         this.perfilPuestoId = perfilPuestoId;
+    }
+
+    public Long getProfesionalId() {
+        return profesionalId;
+    }
+
+    public void setProfesionalId(Long profesionalId) {
+        this.profesionalId = profesionalId;
     }
 
     public String getFechaSolicitud() {

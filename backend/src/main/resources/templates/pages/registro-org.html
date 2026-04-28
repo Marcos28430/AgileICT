@@ -12,6 +12,7 @@
         </header>
 
         <form th:action="@{/registro/org}" th:object="${registroOrgDto}" method="post" class="grid gap-6 lg:grid-cols-2">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
             <input type="hidden" name="tipo" th:value="${tipo}">
             <input type="hidden" name="modalidad" th:value="${modalidadSeleccionada}">
 

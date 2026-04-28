@@ -12,6 +12,22 @@
             </p>
         </header>
 
+        <div th:if="${acceptOfferSuccess != null}" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800" th:text="${acceptOfferSuccess}">
+            Oferta aceptada correctamente.
+        </div>
+
+        <div th:if="${acceptOfferError != null}" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800" th:text="${acceptOfferError}">
+            No se pudo aceptar la oferta.
+        </div>
+
+        <div th:if="${interesOk != null}" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800" th:text="${interesOk}">
+            Interes registrado.
+        </div>
+
+        <div th:if="${interesError != null}" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800" th:text="${interesError}">
+            No se pudo registrar el interes.
+        </div>
+
         <div class="grid grid-cols-2 gap-6">
             <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-soft">
                 <header class="mb-4 flex items-center justify-between">
@@ -19,31 +35,30 @@
                     <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600" th:text="${#lists.size(empresasCompatibles)} + ' empresas'">3 empresas</span>
                 </header>
 
-                <div class="space-y-3" data-dashboard-column="compatible">
+                <div class="grid gap-3" data-dashboard-column="compatible">
                     <div
                             th:each="empresa : ${empresasCompatibles}"
                             class="company-card w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-left transition duration-200 hover:border-brand-300 hover:bg-brand-50/40"
-                            th:attr="data-name=${empresa.name},data-message=${empresa.message}">
+                            th:attr="data-name=${empresa.name},data-message=${empresa.message},data-sector=${empresa.sector}">
                         <div class="flex items-start gap-3">
                             <div class="company-icon inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-700 text-sm font-bold text-white transition duration-200" th:text="${empresa.initials}">NS</div>
                             <div class="min-w-0">
                                 <p class="truncate text-sm font-semibold text-slate-900" th:text="${empresa.name}">Empresa</p>
-                                <p class="text-xs text-slate-500">Click para ver detalle y solicitar puesto</p>
+                                <p class="text-xs text-slate-500" th:text="${empresa.sector}">Sector</p>
                             </div>
                         </div>
 
                         <div class="company-detail hidden mt-4 border-t border-slate-200 pt-4">
-                            <div class="mb-3 flex items-center gap-3">
-                                <img th:src="${empresa.logoUrl}" th:alt="${'Logo de ' + empresa.name}" class="h-11 w-11 rounded-lg border border-slate-200 object-cover">
-                                <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Logo y oferta de la empresa</p>
-                            </div>
                             <p class="text-sm leading-6 text-slate-700" th:text="${empresa.message}">Mensaje de la empresa</p>
+                        </div>
 
-                            <div class="mt-4 flex justify-end">
-                                <button type="button" class="js-request-position inline-flex h-10 w-10 items-center justify-center rounded-full bg-emerald-600 text-lg font-bold text-white transition duration-200 hover:bg-emerald-700" title="Solicitar puesto">
-                                    ✓
-                                </button>
-                            </div>
+                        <form class="company-actions hidden mt-4 flex justify-end" th:action="@{/dashboard-ui/empresas/{id}/interes(id=${empresa.empresaId})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                            <button type="submit" class="js-interest rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-slate-700">
+                                Me interesa
+                            </button>
+                        </form>
+                    </div>
                         </div>
                     </div>
                     <p th:if="${#lists.isEmpty(empresasCompatibles)}" class="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-600">
@@ -79,7 +94,13 @@
                             <p class="text-sm leading-6 text-slate-700" th:text="${oferta.message}">Mensaje oferta directa</p>
 
                             <div class="mt-4 flex justify-end">
-                                <button type="button" class="js-accept-offer inline-flex h-10 w-10 items-center justify-center rounded-full bg-emerald-600 text-lg font-bold text-white transition duration-200 hover:bg-emerald-700" title="Aceptar oferta y abrir buzon">
+                                <form th:if="${oferta.requestId != null}" th:action="@{/dashboard-ui/ofertas/{id}/aceptar(id=${oferta.requestId})}" method="post">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                    <button type="submit" class="js-accept-offer inline-flex h-10 w-10 items-center justify-center rounded-full bg-emerald-600 text-lg font-bold text-white transition duration-200 hover:bg-emerald-700" title="Aceptar oferta">
+                                        ✓
+                                    </button>
+                                </form>
+                                <button th:if="${oferta.requestId == null}" type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-slate-300 text-lg font-bold text-white" title="Aceptacion disponible solo con datos reales" disabled>
                                     ✓
                                 </button>
                             </div>
@@ -109,6 +130,7 @@
                 </section>
             </article>
         </div>
+
     </section>
 </th:block>
 
@@ -124,7 +146,7 @@
                 var cards = Array.from(column.querySelectorAll(".company-card"));
                 cards.forEach(function (card) {
                     card.addEventListener("click", function (event) {
-                        if (event.target.closest(".js-request-position") || event.target.closest(".js-accept-offer")) {
+                        if (event.target.closest(".js-interest") || event.target.closest(".js-accept-offer")) {
                             return;
                         }
 
@@ -132,34 +154,45 @@
                             if (otherCard === card) {
                                 return;
                             }
-                            otherCard.classList.remove("border-brand-300", "bg-brand-50/40");
+                            otherCard.classList.remove("border-brand-300", "bg-brand-50/40", "is-expanded");
                             var otherIcon = otherCard.querySelector(".company-icon");
                             var otherDetail = otherCard.querySelector(".company-detail");
+                            var otherActions = otherCard.querySelector(".company-actions");
                             if (otherIcon) {
                                 otherIcon.classList.remove("scale-125", "ring-4", "ring-brand-100");
                             }
                             if (otherDetail) {
                                 otherDetail.classList.add("hidden");
                             }
+                            if (otherActions) {
+                                otherActions.classList.add("hidden");
+                            }
                         });
 
                         var icon = card.querySelector(".company-icon");
                         var detail = card.querySelector(".company-detail");
+                        var actions = card.querySelector(".company-actions");
                         var isExpanded = detail && !detail.classList.contains("hidden");
 
                         if (isExpanded) {
-                            card.classList.remove("border-brand-300", "bg-brand-50/40");
+                            card.classList.remove("border-brand-300", "bg-brand-50/40", "is-expanded");
                             if (icon) {
                                 icon.classList.remove("scale-125", "ring-4", "ring-brand-100");
                             }
                             detail.classList.add("hidden");
+                            if (actions) {
+                                actions.classList.add("hidden");
+                            }
                         } else {
-                            card.classList.add("border-brand-300", "bg-brand-50/40");
+                            card.classList.add("border-brand-300", "bg-brand-50/40", "is-expanded");
                             if (icon) {
                                 icon.classList.add("scale-125", "ring-4", "ring-brand-100");
                             }
                             if (detail) {
                                 detail.classList.remove("hidden");
+                            }
+                            if (actions) {
+                                actions.classList.remove("hidden");
                             }
                         }
                     });
@@ -168,7 +201,7 @@
                         if (event.key !== "Enter" && event.key !== " ") {
                             return;
                         }
-                        if (event.target.closest(".js-request-position") || event.target.closest(".js-accept-offer")) {
+                        if (event.target.closest(".js-interest") || event.target.closest(".js-accept-offer")) {
                             return;
                         }
                         event.preventDefault();
@@ -180,59 +213,12 @@
             setupCompanyColumn('[data-dashboard-column="compatible"]');
             setupCompanyColumn('[data-dashboard-column="direct"]');
 
-            document.querySelectorAll(".js-request-position").forEach(function (button) {
+            document.querySelectorAll(".js-interest").forEach(function (button) {
                 button.addEventListener("click", function (event) {
-                    event.preventDefault();
                     event.stopPropagation();
-                    button.classList.remove("bg-emerald-600", "hover:bg-emerald-700");
-                    button.classList.add("bg-slate-900");
-                    button.textContent = "✓";
-                    button.title = "Solicitud enviada";
                 });
             });
 
-            var mailbox = document.getElementById("message-mailbox");
-            var mailboxCompany = document.getElementById("mailbox-company");
-            var mailboxThread = document.getElementById("mailbox-thread");
-            var mailboxInput = document.getElementById("mailbox-input");
-            var mailboxSend = document.getElementById("mailbox-send");
-
-            document.querySelectorAll(".js-accept-offer").forEach(function (button) {
-                button.addEventListener("click", function (event) {
-                    event.preventDefault();
-                    event.stopPropagation();
-
-                    var card = button.closest(".company-card");
-                    if (!card || !mailbox || !mailboxCompany || !mailboxThread) {
-                        return;
-                    }
-
-                    var companyName = card.getAttribute("data-name") || "Empresa";
-                    mailbox.classList.remove("hidden");
-                    mailboxCompany.textContent = companyName;
-                    mailboxThread.innerHTML = '<p class="rounded-lg bg-brand-50 px-3 py-2 text-sm text-slate-700">Oferta aceptada con ' + companyName + '. Ya puedes empezar el intercambio de mensajes.</p>';
-
-                    button.classList.remove("bg-emerald-600", "hover:bg-emerald-700");
-                    button.classList.add("bg-slate-900");
-                    button.title = "Oferta aceptada";
-                });
-            });
-
-            if (mailboxSend && mailboxInput && mailboxThread) {
-                mailboxSend.addEventListener("click", function () {
-                    var value = mailboxInput.value.trim();
-                    if (!value) {
-                        return;
-                    }
-
-                    var message = document.createElement("p");
-                    message.className = "rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-700";
-                    message.textContent = value;
-                    mailboxThread.appendChild(message);
-                    mailboxThread.scrollTop = mailboxThread.scrollHeight;
-                    mailboxInput.value = "";
-                });
-            }
         });
     </script>
 </th:block>

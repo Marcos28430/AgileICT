@@ -3,9 +3,11 @@ package com.agileict.app.service;
 import com.agileict.app.dto.SolicitudReclutamientoRequest;
 import com.agileict.app.model.Empresa;
 import com.agileict.app.model.PerfilPuesto;
+import com.agileict.app.model.ProfesionalTIC;
 import com.agileict.app.model.SolicitudReclutamiento;
 import com.agileict.app.repository.EmpresaRepository;
 import com.agileict.app.repository.PerfilPuestoRepository;
+import com.agileict.app.repository.ProfesionalTICRepository;
 import com.agileict.app.repository.SolicitudReclutamientoRepository;
 import org.springframework.stereotype.Service;
 
@@ -24,14 +26,17 @@ public class SolicitudReclutamientoService {
     private final SolicitudReclutamientoRepository solicitudReclutamientoRepository;
     private final EmpresaRepository empresaRepository;
     private final PerfilPuestoRepository perfilPuestoRepository;
+    private final ProfesionalTICRepository profesionalTICRepository;
 
     public SolicitudReclutamientoService(
             SolicitudReclutamientoRepository solicitudReclutamientoRepository,
             EmpresaRepository empresaRepository,
-            PerfilPuestoRepository perfilPuestoRepository) {
+            PerfilPuestoRepository perfilPuestoRepository,
+            ProfesionalTICRepository profesionalTICRepository) {
         this.solicitudReclutamientoRepository = solicitudReclutamientoRepository;
         this.empresaRepository = empresaRepository;
         this.perfilPuestoRepository = perfilPuestoRepository;
+        this.profesionalTICRepository = profesionalTICRepository;
     }
 
     /*
@@ -65,12 +70,16 @@ public class SolicitudReclutamientoService {
         PerfilPuesto perfilPuestoExistente = perfilPuestoRepository.findById(request.getPerfilPuestoId())
                 .orElseThrow(() -> new RuntimeException("No existe el perfil de puesto indicado"));
 
+        ProfesionalTIC profesionalDestino = profesionalTICRepository.findById(request.getProfesionalId())
+            .orElseThrow(() -> new RuntimeException("No existe el profesional indicado"));
+
         SolicitudReclutamiento solicitud = new SolicitudReclutamiento();
         solicitud.setFechaSolicitud(request.getFechaSolicitud());
         solicitud.setEstado(request.getEstado());
         solicitud.setObservaciones(request.getObservaciones());
         solicitud.setEmpresa(empresaExistente);
         solicitud.setPerfilPuesto(perfilPuestoExistente);
+        solicitud.setProfesionalDestino(profesionalDestino);
 
         return solicitudReclutamientoRepository.save(solicitud);
     }

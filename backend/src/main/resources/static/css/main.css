@@ -29,3 +29,12 @@ h1 {
     margin-top: 0;
     color: var(--accent);
 }
+
+.company-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.company-card.is-expanded {
+    transform: scale(1.02);
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.12);
+}

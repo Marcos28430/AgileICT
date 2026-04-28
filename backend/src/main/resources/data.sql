@@ -26,7 +26,8 @@ VALUES
 ('L12345678', 'rrhh@oracle.com', 'Oracle', '$2a$12$pmduvpzddHbxQY.OS7nMqe4VFdEONttsnfPU5O16OxG7pq6TrJkqa'),
 ('M12345678', 'rrhh@amazon.com', 'Amazon Web Services', '$2a$12$pmduvpzddHbxQY.OS7nMqe4VFdEONttsnfPU5O16OxG7pq6TrJkqa'),
 ('N12345678', 'rrhh@google.com', 'Google Cloud', '$2a$12$pmduvpzddHbxQY.OS7nMqe4VFdEONttsnfPU5O16OxG7pq6TrJkqa'),
-('O12345678', 'rrhh@microsoft.com', 'Microsoft', '$2a$12$pmduvpzddHbxQY.OS7nMqe4VFdEONttsnfPU5O16OxG7pq6TrJkqa');
+('O12345678', 'rrhh@microsoft.com', 'Microsoft', '$2a$12$pmduvpzddHbxQY.OS7nMqe4VFdEONttsnfPU5O16OxG7pq6TrJkqa'),
+('Z12345678', 'admin.org@agileict.com', 'AgileICT Admin', '$2a$10$EPLZQ.nxmS4YdvH0oYfHpehFFqQKa8uFke63fRMkOlr.ZLElCuRSW');
 
 
 --INSERT PROFESIONAL
@@ -63,6 +64,21 @@ VALUES
 ('Inmediata', 'Mobile Developer', 'Híbrido', 'Kotlin, Swift, Flutter', 'Ingeniería Informática', true),
 
 ('15 días', 'Blockchain Developer', 'Remoto', 'Solidity, Ethereum, Web3', 'Ingeniería Informática', true);
+
+INSERT INTO agileict.perfil_profesional
+(disponibilidad, especialidad, preferencias, tecnologias, titulacion, visible)
+VALUES
+('Inmediata', 'Backend', 'Hibrido', 'Java, Spring Boot, Kafka, PostgreSQL', 'Ingenieria Informatica', true),
+('15 dias', 'Frontend', 'Remoto', 'React, TypeScript, Tailwind, UX', 'Ingenieria Multimedia', true),
+('1 mes', 'Data Engineering', 'Hibrido', 'Python, Spark, dbt, Airflow', 'Master Big Data', true),
+('Inmediata', 'Cloud', 'Remoto', 'AWS, Terraform, Kubernetes, Helm', 'Ingenieria Informatica', true),
+('15 dias', 'DevOps', 'Presencial', 'Docker, GitHub Actions, Prometheus', 'Ingenieria Software', true),
+('1 mes', 'QA', 'Remoto', 'Cypress, Playwright, JUnit, Postman', 'Ingenieria Software', true),
+('Inmediata', 'Mobile', 'Hibrido', 'Kotlin, Swift, Flutter, Firebase', 'Ingenieria Informatica', true),
+('15 dias', 'Ciberseguridad', 'Remoto', 'SIEM, Splunk, WAF, OWASP', 'Ciberseguridad', true),
+('1 mes', 'Full Stack', 'Hibrido', 'Java, React, SQL, Docker', 'Ingenieria Informatica', true),
+('Inmediata', 'IA / Machine Learning', 'Remoto', 'Python, TensorFlow, PyTorch, NLP', 'Master IA', true),
+('Inmediata', 'Backend', 'Hibrido', 'Java, Spring Boot, APIs, SQL', 'Ingenieria Informatica', true);
 
 
 --INSERT PUESTO
@@ -117,6 +133,21 @@ VALUES
 ('sergio@gmail.com', 'Remoto', '12345678I', 'Sergio Romero', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', '600999999', 9),
 ('elena@gmail.com', 'Presencial', '12345678J', 'Elena Gil', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', '600101010', 10);
 
+INSERT INTO agileict.profesionaltic
+(email, modalidad, nif, nombre, password_hash, telefono, perfil_profesional_id)
+VALUES
+('carmen@gmail.com', 'Hibrido', '12345678K', 'Carmen Prieto', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', '600111112', 11),
+('miguel@gmail.com', 'Remoto', '12345678L', 'Miguel Santos', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', '600222223', 12),
+('sofia@gmail.com', 'Hibrido', '12345678M', 'Sofia Ruiz', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', '600333334', 13),
+('raul@gmail.com', 'Remoto', '12345678N', 'Raul Ortega', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', '600444445', 14),
+('ines@gmail.com', 'Presencial', '12345678O', 'Ines Molina', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', '600555556', 15),
+('dani@gmail.com', 'Remoto', '12345678P', 'Dani Castro', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', '600666667', 16),
+('nuria@gmail.com', 'Hibrido', '12345678Q', 'Nuria Vega', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', '600777778', 17),
+('alvaro@gmail.com', 'Remoto', '12345678R', 'Alvaro Diaz', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', '600888889', 18),
+('lucas@gmail.com', 'Hibrido', '12345678S', 'Lucas Perez', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', '600999990', 19),
+('marina@gmail.com', 'Remoto', '12345678T', 'Marina Cruz', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', '600101011', 20),
+('admin.ui@agileict.com', 'Hibrido', '12345678U', 'Admin', '$2a$10$EPLZQ.nxmS4YdvH0oYfHpehFFqQKa8uFke63fRMkOlr.ZLElCuRSW', '600101012', 26);
+
 --INSERT USUARIO_APP
 
 INSERT INTO agileict.usuario_app
@@ -130,6 +161,7 @@ VALUES
 (NOW(), 'Servicios cloud e IT', NULL, NULL, 'hr@nttdata.com', NULL, NULL, '/logos/nttdata.png', 'NTT Data Careers', '$2a$12$pmduvpzddHbxQY.OS7nMqe4VFdEONttsnfPU5O16OxG7pq6TrJkqa', 'Cloud, Data, ML', 'ORG', 4, NULL),
 (NOW(), 'Consultoría estratégica global', NULL, NULL, 'rrhh@deloitte.com', NULL, NULL, '/logos/deloitte.png', 'Deloitte Careers', '$2a$12$pmduvpzddHbxQY.OS7nMqe4VFdEONttsnfPU5O16OxG7pq6TrJkqa', 'QA, Cloud, Ciberseguridad', 'ORG', 5, NULL),
 (NOW(), 'Operador internacional de telecomunicaciones', NULL, NULL, 'rrhh@vodafone.com', NULL, NULL, '/logos/vodafone.png', 'Vodafone Jobs', '$2a$12$pmduvpzddHbxQY.OS7nMqe4VFdEONttsnfPU5O16OxG7pq6TrJkqa', 'Redes, Backend, DevOps', 'ORG', 7, NULL),
+(NOW(), 'Cuenta administrativa ORG', NULL, NULL, 'admin.org@agileict.com', NULL, NULL, '/logos/agileict.png', 'AgileICT Admin', '$2a$10$EPLZQ.nxmS4YdvH0oYfHpehFFqQKa8uFke63fRMkOlr.ZLElCuRSW', 'Backend, Cloud, Redes', 'ORG', 16, NULL),
 
 -- PROFESIONALES
 (NOW(), NULL, 'Ingeniero Telecom especializado en redes', 'Grado en Ingeniería Telecom', 'pedro@gmail.com', '5 meses prácticas y proyectos', '/img/pedro.png', NULL, 'Pedro', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', NULL, 'UI', NULL, 1),
@@ -139,7 +171,8 @@ VALUES
 (NOW(), NULL, 'Cloud Engineer AWS', 'Ingeniería Software', 'carlos@gmail.com', '3 años cloud', '/img/carlos.png', NULL, 'Carlos', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', NULL, 'UI', NULL, 5),
 (NOW(), NULL, 'Data Engineer Python', 'Ingeniería de Datos', 'ana@gmail.com', '2 años ETL', '/img/ana.png', NULL, 'Ana', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', NULL, 'UI', NULL, 6),
 (NOW(), NULL, 'DevOps Engineer', 'Ingeniería Informática', 'david@gmail.com', '3 años en automatización CI/CD', '/img/david.png', NULL, 'David', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', NULL, 'UI', NULL, 7),
-(NOW(), NULL, 'Ingeniera de Redes', 'Ingeniería Telecomunicaciones', 'lucia@gmail.com', '2 años en redes Cisco', '/img/lucia.png', NULL, 'Lucía', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', NULL, 'UI', NULL, 8);
+(NOW(), NULL, 'Ingeniera de Redes', 'Ingeniería Telecomunicaciones', 'lucia@gmail.com', '2 años en redes Cisco', '/img/lucia.png', NULL, 'Lucía', '$2a$12$WZCeeqML.EVd.ghLnFGkaOc5lmvp0Ui0fS9jjCibGLYmyWBk69/e6', NULL, 'UI', NULL, 8),
+(NOW(), NULL, 'Cuenta administrativa UI', 'Ingenieria Informatica', 'admin.ui@agileict.com', 'Administrador de plataforma', '/img/admin.png', NULL, 'Admin', '$2a$10$EPLZQ.nxmS4YdvH0oYfHpehFFqQKa8uFke63fRMkOlr.ZLElCuRSW', NULL, 'UI', NULL, 21);
 
 --INSERT SOLICITUD RECLUTAMIENTO
 

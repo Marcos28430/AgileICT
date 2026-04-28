@@ -2,6 +2,20 @@ package com.agileict.app.controller;
 
 import com.agileict.app.dto.RegistroOrgDto;
 import com.agileict.app.dto.RegistroUIDto;
+import com.agileict.app.model.Empresa;
+import com.agileict.app.model.InteresEmpresaUi;
+import com.agileict.app.model.PerfilProfesional;
+import com.agileict.app.model.PerfilPuesto;
+import com.agileict.app.model.ProfesionalTIC;
+import com.agileict.app.model.SolicitudReclutamiento;
+import com.agileict.app.model.UserType;
+import com.agileict.app.model.UsuarioApp;
+import com.agileict.app.repository.EmpresaRepository;
+import com.agileict.app.repository.InteresEmpresaUiRepository;
+import com.agileict.app.repository.PerfilPuestoRepository;
+import com.agileict.app.repository.ProfesionalTICRepository;
+import com.agileict.app.repository.SolicitudReclutamientoRepository;
+import com.agileict.app.repository.UsuarioAppRepository;
 import com.agileict.app.service.UsuarioAppService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
@@ -9,11 +23,18 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Controller
 public class FrontendViewsController {
@@ -22,9 +43,27 @@ public class FrontendViewsController {
         private boolean useServer;
 
         private final UsuarioAppService usuarioAppService;
+        private final UsuarioAppRepository usuarioAppRepository;
+        private final EmpresaRepository empresaRepository;
+        private final InteresEmpresaUiRepository interesEmpresaUiRepository;
+        private final SolicitudReclutamientoRepository solicitudReclutamientoRepository;
+        private final PerfilPuestoRepository perfilPuestoRepository;
+        private final ProfesionalTICRepository profesionalTICRepository;
 
-        public FrontendViewsController(UsuarioAppService usuarioAppService) {
+        public FrontendViewsController(UsuarioAppService usuarioAppService,
+                                       UsuarioAppRepository usuarioAppRepository,
+                                       EmpresaRepository empresaRepository,
+                                       InteresEmpresaUiRepository interesEmpresaUiRepository,
+                                       SolicitudReclutamientoRepository solicitudReclutamientoRepository,
+                                       PerfilPuestoRepository perfilPuestoRepository,
+                                       ProfesionalTICRepository profesionalTICRepository) {
                 this.usuarioAppService = usuarioAppService;
+                this.usuarioAppRepository = usuarioAppRepository;
+                this.empresaRepository = empresaRepository;
+                this.interesEmpresaUiRepository = interesEmpresaUiRepository;
+                this.solicitudReclutamientoRepository = solicitudReclutamientoRepository;
+                this.perfilPuestoRepository = perfilPuestoRepository;
+                this.profesionalTICRepository = profesionalTICRepository;
         }
 
     @GetMapping("/inicio")
@@ -132,6 +171,7 @@ public class FrontendViewsController {
                 } else {
                         model.addAttribute("orgSpecialtyColumns", getOrgSpecialtyColumnsMock());
                 }
+                populateOrgFormOptions(model);
                 model.addAttribute("emailUsuario", obtenerEmailUsuarioLogado());
                 return "pages/dashboard";
     }
@@ -152,6 +192,148 @@ public class FrontendViewsController {
 
                 model.addAttribute("emailUsuario", obtenerEmailUsuarioLogado());
                 return "pages/dashboard-ui";
+        }
+
+        @GetMapping("/solicitudes-aceptadas")
+        public String solicitudesAceptadas(Model model) {
+                UsuarioApp usuario = getUsuarioAutenticado();
+                if (usuario == null || usuario.getUserType() != UserType.ORG || usuario.getEmpresa() == null) {
+                        return "redirect:/dashboard";
+                }
+
+                Long empresaId = usuario.getEmpresa().getIdEmpresa();
+                List<SolicitudReclutamiento> solicitudes = solicitudReclutamientoRepository
+                        .findByEmpresa_IdEmpresaAndEstadoIgnoreCase(empresaId, "Aceptada");
+
+                List<OrgAcceptedSolicitudData> aceptadas = solicitudes.stream()
+                        .map(this::toAcceptedData)
+                        .toList();
+
+                model.addAttribute("solicitudesAceptadas", aceptadas);
+                model.addAttribute("emailUsuario", obtenerEmailUsuarioLogado());
+                return "pages/solicitudes-aceptadas";
+        }
+
+        @GetMapping("/solicitudes-finalizadas")
+        public String solicitudesFinalizadas(Model model) {
+                UsuarioApp usuario = getUsuarioAutenticado();
+                if (usuario == null || usuario.getUserType() != UserType.ORG || usuario.getEmpresa() == null) {
+                        return "redirect:/dashboard";
+                }
+
+                Long empresaId = usuario.getEmpresa().getIdEmpresa();
+                List<SolicitudReclutamiento> solicitudes = solicitudReclutamientoRepository
+                        .findByEmpresa_IdEmpresaAndEstadoIgnoreCase(empresaId, "Finalizada");
+
+                List<OrgFinalizedSolicitudData> finalizadas = solicitudes.stream()
+                        .map(this::toFinalizedData)
+                        .toList();
+
+                model.addAttribute("solicitudesFinalizadas", finalizadas);
+                model.addAttribute("emailUsuario", obtenerEmailUsuarioLogado());
+                return "pages/solicitudes-finalizadas";
+        }
+
+        @PostMapping("/solicitudes-aceptadas/{idSolicitud}/finalizar")
+        public String finalizarSolicitud(@PathVariable Long idSolicitud,
+                                         RedirectAttributes redirectAttributes) {
+                UsuarioApp usuario = getUsuarioAutenticado();
+                if (usuario == null || usuario.getUserType() != UserType.ORG || usuario.getEmpresa() == null) {
+                        return "redirect:/dashboard";
+                }
+
+                SolicitudReclutamiento solicitud = solicitudReclutamientoRepository.findById(idSolicitud).orElse(null);
+                if (solicitud == null || solicitud.getEmpresa() == null) {
+                        redirectAttributes.addFlashAttribute("finalizarError", "La solicitud ya no esta disponible.");
+                        return "redirect:/solicitudes-aceptadas";
+                }
+
+                Long empresaId = usuario.getEmpresa().getIdEmpresa();
+                if (!empresaId.equals(solicitud.getEmpresa().getIdEmpresa())) {
+                        redirectAttributes.addFlashAttribute("finalizarError", "No puedes finalizar esta solicitud.");
+                        return "redirect:/solicitudes-aceptadas";
+                }
+
+                if (!"aceptada".equalsIgnoreCase(solicitud.getEstado())) {
+                        redirectAttributes.addFlashAttribute("finalizarError", "La solicitud no esta en estado aceptada.");
+                        return "redirect:/solicitudes-aceptadas";
+                }
+
+                solicitud.setEstado("Finalizada");
+                solicitud.setFechaFinalizacion(LocalDate.now().toString());
+                solicitudReclutamientoRepository.save(solicitud);
+
+                redirectAttributes.addFlashAttribute("finalizarOk", "Solicitud finalizada correctamente.");
+                return "redirect:/solicitudes-aceptadas";
+        }
+
+        @PostMapping("/dashboard-ui/ofertas/{idSolicitud}/aceptar")
+        public String aceptarOferta(@PathVariable Long idSolicitud,
+                                    RedirectAttributes redirectAttributes) {
+                UsuarioApp usuario = getUsuarioAutenticado();
+                if (usuario == null || usuario.getUserType() != UserType.UI || usuario.getProfesional() == null) {
+                        return "redirect:/dashboard-ui";
+                }
+
+                SolicitudReclutamiento solicitud = solicitudReclutamientoRepository.findById(idSolicitud).orElse(null);
+                if (solicitud == null || solicitud.getProfesionalDestino() == null) {
+                        redirectAttributes.addFlashAttribute("acceptOfferError", "La oferta ya no esta disponible.");
+                        return "redirect:/dashboard-ui";
+                }
+
+                Long profesionalId = usuario.getProfesional().getIdProfesional();
+                Long profesionalDestinoId = solicitud.getProfesionalDestino().getIdProfesional();
+
+                if (!profesionalId.equals(profesionalDestinoId)) {
+                        redirectAttributes.addFlashAttribute("acceptOfferError", "No puedes aceptar una oferta de otro profesional.");
+                        return "redirect:/dashboard-ui";
+                }
+
+                if (!"enviada".equalsIgnoreCase(solicitud.getEstado())) {
+                        redirectAttributes.addFlashAttribute("acceptOfferError", "Esta oferta ya no esta pendiente.");
+                        return "redirect:/dashboard-ui";
+                }
+
+                solicitud.setEstado("Aceptada");
+                solicitudReclutamientoRepository.save(solicitud);
+
+                redirectAttributes.addFlashAttribute("acceptOfferSuccess", "Oferta aceptada correctamente.");
+                return "redirect:/dashboard-ui";
+        }
+
+        @PostMapping("/dashboard-ui/empresas/{idEmpresa}/interes")
+        public String registrarInteresEmpresa(@PathVariable Long idEmpresa,
+                                              RedirectAttributes redirectAttributes) {
+                UsuarioApp usuario = getUsuarioAutenticado();
+                if (usuario == null || usuario.getUserType() != UserType.UI || usuario.getProfesional() == null) {
+                        return "redirect:/dashboard-ui";
+                }
+
+                Empresa empresa = empresaRepository.findById(idEmpresa).orElse(null);
+                if (empresa == null) {
+                        redirectAttributes.addFlashAttribute("interesError", "Empresa no encontrada.");
+                        return "redirect:/dashboard-ui";
+                }
+
+                Long profesionalId = usuario.getProfesional().getIdProfesional();
+                if (profesionalId == null) {
+                        redirectAttributes.addFlashAttribute("interesError", "Profesional no valido.");
+                        return "redirect:/dashboard-ui";
+                }
+
+                boolean existe = interesEmpresaUiRepository
+                        .findByEmpresa_IdEmpresaAndProfesionalTIC_IdProfesional(idEmpresa, profesionalId)
+                        .isPresent();
+                if (!existe) {
+                        InteresEmpresaUi interes = new InteresEmpresaUi();
+                        interes.setEmpresa(empresa);
+                        interes.setProfesionalTIC(usuario.getProfesional());
+                        interes.setFechaInteres(LocalDate.now().toString());
+                        interesEmpresaUiRepository.save(interes);
+                }
+
+                redirectAttributes.addFlashAttribute("interesOk", "Interes registrado.");
+                return "redirect:/dashboard-ui";
         }
 
     @GetMapping("/view5")
@@ -191,72 +373,57 @@ public class FrontendViewsController {
             return "redirect:/dashboard-ui";
         }
         
-        // Solo ORG pueden ver el formulario avanzado
-        model.addAttribute("sectorOptions", List.of(
-                "Fintech",
-                "Healthtech",
-                "Retail",
-                "Industria"
-        ));
-        model.addAttribute("rangoOptions", List.of(
-                "30K - 40K",
-                "40K - 55K",
-                "55K - 70K",
-                "70K+"
-        ));
-        model.addAttribute("duracionOptions", List.of(
-                "1 mes",
-                "2 meses",
-                "3 meses",
-                "6 meses"
-        ));
-        model.addAttribute("idiomaOptions", List.of(
-                "Espanol",
-                "Ingles B2",
-                "Ingles C1"
-        ));
+        populateOrgFormOptions(model);
         return "pages/formulario";
     }
 
     // --- NUEVO: MÉTODO POST PARA PROCESAR EL FORMULARIO ---
-    @PostMapping("/formulario")
-    public String procesarFormulario(RedirectAttributes redirectAttributes) {
-        // Aquí en el futuro recogerás los datos del form y los guardarás en la base de datos
-        
-        // Creamos la "llave" temporal que le da permiso para ver la confirmación
-        redirectAttributes.addFlashAttribute("formularioCompletado", true);
-        
-        // Redirigimos a la vista 9 (que es tu confirmación)
-        return "redirect:/confirmar"; 
-    }
+        @PostMapping("/formulario")
+        public String procesarFormulario(@RequestParam String posicion,
+                                                                         @RequestParam String empresa,
+                                                                         @RequestParam String sector,
+                                                                         @RequestParam String rangoSalarial,
+                                                                         @RequestParam String duracion,
+                                                                         @RequestParam String idioma,
+                                                                         @RequestParam(required = false) String descripcion,
+                                                                         @RequestParam(required = false) String filtroTecnico,
+                                                                         @RequestParam(required = false) String filtroRemoto,
+                                                                         @RequestParam Long profesionalId,
+                                                                         RedirectAttributes redirectAttributes) {
+                UsuarioApp usuario = getUsuarioAutenticado();
+                if (usuario == null || usuario.getUserType() != UserType.ORG || usuario.getEmpresa() == null) {
+                        return "redirect:/dashboard";
+                }
 
-    @GetMapping("/confirmar")
-    public String confirmar(Model model) {
-        // COMPROBACIÓN DE SEGURIDAD: 
-        // Si no trae la llave del formulario, lo mandamos de vuelta
-        if (!model.containsAttribute("formularioCompletado")) {
-            return "redirect:/formulario";
+                ProfesionalTIC profesionalDestino = profesionalTICRepository.findById(profesionalId).orElse(null);
+                if (profesionalDestino == null) {
+                        redirectAttributes.addFlashAttribute("formularioError", "Selecciona un profesional valido.");
+                        return "redirect:/formulario";
+                }
+
+                PerfilPuesto perfilPuesto = new PerfilPuesto();
+                perfilPuesto.setTitulo(sanitizeText(posicion, "Puesto"));
+                perfilPuesto.setDescripcion(buildDescripcionOferta(descripcion, empresa, sector, rangoSalarial, duracion, idioma));
+                perfilPuesto.setEspecialidad(sanitizeText(sector, "General"));
+                perfilPuesto.setTecnologiasClave(sanitizeText(idioma, "N/A"));
+                perfilPuesto.setModalidad(filtroRemoto != null ? "Remoto" : "Hibrido");
+                perfilPuesto.setTipoIncorporacion(sanitizeText(duracion, ""));
+                perfilPuesto.setExperienciaMinima(sanitizeText(rangoSalarial, ""));
+                PerfilPuesto perfilPuestoPersistido = perfilPuestoRepository.save(perfilPuesto);
+
+                Empresa empresaOrigen = usuario.getEmpresa();
+                SolicitudReclutamiento solicitud = new SolicitudReclutamiento();
+                solicitud.setEmpresa(empresaOrigen);
+                solicitud.setPerfilPuesto(perfilPuestoPersistido);
+                solicitud.setProfesionalDestino(profesionalDestino);
+                solicitud.setFechaSolicitud(LocalDate.now().toString());
+                solicitud.setEstado("Enviada");
+                solicitud.setObservaciones(buildObservacionesSolicitud(empresa, sector, rangoSalarial, duracion, idioma, filtroTecnico, filtroRemoto));
+                solicitudReclutamientoRepository.save(solicitud);
+
+                                redirectAttributes.addFlashAttribute("formularioOk", "Solicitud enviada correctamente.");
+                                return "redirect:/dashboard";
         }
-
-        // Si trae la llave, cargamos los datos normalmente
-        model.addAttribute("resumenItems", List.of(
-                new SummaryData("Posicion", "Product Designer"),
-                new SummaryData("Empresa", "Nova Systems"),
-                new SummaryData("Modalidad", "Hibrido"),
-                new SummaryData("Estado", "Pendiente de envio")
-        ));
-        return "pages/confirmar";
-    }
-
-    // --- NUEVO: MÉTODO POST PARA FINALIZAR EL ENVÍO Y VOLVER AL DASHBOARD ---
-    @PostMapping("/finalizar-formulario")
-    public String finalizarFormulario() {
-        // Aquí es donde en el futuro guardarás la oferta final validada en BBDD
-        System.out.println("Solicitud final enviada, redirigiendo al dashboard...");
-        
-        // Redirigir al dashboard para cerrar el flujo de trabajo limpiamente
-        return "redirect:/dashboard"; 
-    }
 
     private List<SectionData> getDashboardSections() {
         return List.of(
@@ -299,92 +466,435 @@ public class FrontendViewsController {
     }
 
         private List<OrgSpecialtyColumnData> getOrgSpecialtyColumnsFromServer() {
-                // TODO: Reemplazar por lectura real desde BBDD cuando se implemente la capa de dominio.
-                return List.of();
+                List<ProfesionalTIC> profesionales = profesionalTICRepository.findAll();
+                if (profesionales.isEmpty()) {
+                        return List.of();
+                }
+
+                Set<Long> interesados = new HashSet<>();
+                UsuarioApp usuario = getUsuarioAutenticado();
+                if (usuario != null && usuario.getUserType() == UserType.ORG && usuario.getEmpresa() != null) {
+                        Long empresaId = usuario.getEmpresa().getIdEmpresa();
+                        interesados = interesEmpresaUiRepository.findByEmpresa_IdEmpresa(empresaId).stream()
+                                .map(interes -> interes.getProfesionalTIC() == null ? null : interes.getProfesionalTIC().getIdProfesional())
+                                .filter(id -> id != null)
+                                .collect(java.util.stream.Collectors.toSet());
+                }
+
+                Map<String, List<OrgCandidateData>> grouped = new LinkedHashMap<>();
+                for (ProfesionalTIC profesional : profesionales) {
+                        if (profesional == null) {
+                                continue;
+                        }
+                        PerfilProfesional perfil = profesional.getPerfilProfesional();
+                        if (perfil != null && Boolean.FALSE.equals(perfil.getVisible())) {
+                                continue;
+                        }
+
+                        String specialty = sanitizeText(perfil == null ? null : perfil.getEspecialidad(), "General");
+                        boolean interesado = profesional != null
+                                && profesional.getIdProfesional() != null
+                                && interesados.contains(profesional.getIdProfesional());
+                        OrgCandidateData candidate = toOrgCandidateData(profesional, interesado);
+                        if (candidate == null) {
+                                continue;
+                        }
+                        grouped.computeIfAbsent(specialty, key -> new ArrayList<>())
+                                .add(candidate);
+                }
+
+                if (grouped.isEmpty()) {
+                        return List.of();
+                }
+
+                return grouped.entrySet().stream()
+                        .map(entry -> new OrgSpecialtyColumnData(
+                                entry.getKey(),
+                                entry.getValue().size() + " perfiles",
+                                entry.getValue()))
+                        .toList();
         }
 
         private List<OrgSpecialtyColumnData> getOrgSpecialtyColumnsMock() {
                 return List.of(
                                 new OrgSpecialtyColumnData("Backend Java", "3 vacantes", List.of(
-                                                new OrgCandidateData("BJ-01", "Adrian Molina", "Spring Boot, JPA y APIs REST", "Inmediata", "96%"),
-                                                new OrgCandidateData("BJ-02", "Laura Nieto", "Arquitectura hexagonal y testing", "15 dias", "92%"),
-                                                new OrgCandidateData("BJ-03", "Marco Sierra", "Integraciones y SQL de alto rendimiento", "30 dias", "89%")
+                                                new OrgCandidateData("BJ-01", "Adrian Molina", "Spring Boot, JPA y APIs REST", "Inmediata", "96%", false),
+                                                new OrgCandidateData("BJ-02", "Laura Nieto", "Arquitectura hexagonal y testing", "15 dias", "92%", false),
+                                                new OrgCandidateData("BJ-03", "Marco Sierra", "Integraciones y SQL de alto rendimiento", "30 dias", "89%", false)
                                 )),
                                 new OrgSpecialtyColumnData("Frontend", "4 vacantes", List.of(
-                                                new OrgCandidateData("FE-11", "Claudia Rios", "React, TypeScript y diseno de componentes", "Inmediata", "95%"),
-                                                new OrgCandidateData("FE-12", "Sergio Pardo", "Next.js, accesibilidad y performance", "15 dias", "90%"),
-                                                new OrgCandidateData("FE-13", "Elena Flores", "UI systems y UX writing", "Inmediata", "88%"),
-                                                new OrgCandidateData("FE-14", "Pablo Conde", "State management y testing E2E", "30 dias", "86%")
+                                                new OrgCandidateData("FE-11", "Claudia Rios", "React, TypeScript y diseno de componentes", "Inmediata", "95%", false),
+                                                new OrgCandidateData("FE-12", "Sergio Pardo", "Next.js, accesibilidad y performance", "15 dias", "90%", false),
+                                                new OrgCandidateData("FE-13", "Elena Flores", "UI systems y UX writing", "Inmediata", "88%", false),
+                                                new OrgCandidateData("FE-14", "Pablo Conde", "State management y testing E2E", "30 dias", "86%", false)
                                 )),
                                 new OrgSpecialtyColumnData("Data Engineering", "2 vacantes", List.of(
-                                                new OrgCandidateData("DE-21", "Natalia Vega", "Pipelines con Spark y dbt", "15 dias", "94%"),
-                                                new OrgCandidateData("DE-22", "Bruno Cano", "Data Lake y modelado analitico", "Inmediata", "91%"),
-                                                new OrgCandidateData("DE-23", "Irene Castro", "Airflow, Python y calidad de datos", "30 dias", "87%")
+                                                new OrgCandidateData("DE-21", "Natalia Vega", "Pipelines con Spark y dbt", "15 dias", "94%", false),
+                                                new OrgCandidateData("DE-22", "Bruno Cano", "Data Lake y modelado analitico", "Inmediata", "91%", false),
+                                                new OrgCandidateData("DE-23", "Irene Castro", "Airflow, Python y calidad de datos", "30 dias", "87%", false)
                                 )),
                                 new OrgSpecialtyColumnData("Cloud", "3 vacantes", List.of(
-                                                new OrgCandidateData("CL-31", "Raul Oliva", "AWS, Terraform y seguridad", "Inmediata", "93%"),
-                                                new OrgCandidateData("CL-32", "Paula Crespo", "Kubernetes y observabilidad", "15 dias", "90%"),
-                                                new OrgCandidateData("CL-33", "Daniel Ramos", "Cost optimization y finops", "30 dias", "86%")
+                                                new OrgCandidateData("CL-31", "Raul Oliva", "AWS, Terraform y seguridad", "Inmediata", "93%", false),
+                                                new OrgCandidateData("CL-32", "Paula Crespo", "Kubernetes y observabilidad", "15 dias", "90%", false),
+                                                new OrgCandidateData("CL-33", "Daniel Ramos", "Cost optimization y finops", "30 dias", "86%", false)
                                 )),
                                 new OrgSpecialtyColumnData("QA Automation", "2 vacantes", List.of(
-                                                new OrgCandidateData("QA-41", "Marta Segura", "Playwright, Cypress y pipelines", "Inmediata", "95%"),
-                                                new OrgCandidateData("QA-42", "Diego Arce", "Testing API y estrategia de calidad", "15 dias", "91%"),
-                                                new OrgCandidateData("QA-43", "Julia Prado", "Regression suites y reporte de riesgo", "30 dias", "85%")
+                                                new OrgCandidateData("QA-41", "Marta Segura", "Playwright, Cypress y pipelines", "Inmediata", "95%", false),
+                                                new OrgCandidateData("QA-42", "Diego Arce", "Testing API y estrategia de calidad", "15 dias", "91%", false),
+                                                new OrgCandidateData("QA-43", "Julia Prado", "Regression suites y reporte de riesgo", "30 dias", "85%", false)
                                 )),
                                 new OrgSpecialtyColumnData("DevOps", "2 vacantes", List.of(
-                                                new OrgCandidateData("DO-51", "Ivan Rey", "CI/CD con GitHub Actions y ArgoCD", "Inmediata", "94%"),
-                                                new OrgCandidateData("DO-52", "Nora Salas", "SRE, alerting y respuesta a incidentes", "15 dias", "90%"),
-                                                new OrgCandidateData("DO-53", "Alberto Vera", "Automatizacion de despliegues en multi cloud", "30 dias", "87%")
+                                                new OrgCandidateData("DO-51", "Ivan Rey", "CI/CD con GitHub Actions y ArgoCD", "Inmediata", "94%", false),
+                                                new OrgCandidateData("DO-52", "Nora Salas", "SRE, alerting y respuesta a incidentes", "15 dias", "90%", false),
+                                                new OrgCandidateData("DO-53", "Alberto Vera", "Automatizacion de despliegues en multi cloud", "30 dias", "87%", false)
                                 ))
                 );
         }
 
         private List<CompanyCardData> getUiCompatibleCompaniesFromServer() {
-                // TODO: Reemplazar por lectura real desde BBDD cuando se implemente la capa de dominio.
-                return List.of();
+                List<UsuarioApp> orgUsers = usuarioAppRepository.findAll().stream()
+                        .filter(user -> user != null && user.getUserType() == UserType.ORG && user.getEmpresa() != null)
+                        .toList();
+
+                if (orgUsers.isEmpty()) {
+                        return List.of();
+                }
+
+                return orgUsers.stream()
+                        .map(this::toCompanyCardData)
+                        .toList();
         }
 
-        private List<CompanyCardData> getUiDirectOffersFromServer() {
-                // TODO: Reemplazar por lectura real desde BBDD cuando se implemente la capa de dominio.
-                return List.of();
+        private List<DirectOfferCardData> getUiDirectOffersFromServer() {
+                UsuarioApp usuario = getUsuarioAutenticado();
+                if (usuario == null || usuario.getUserType() != UserType.UI || usuario.getProfesional() == null) {
+                        return List.of();
+                }
+
+                Long profesionalId = usuario.getProfesional().getIdProfesional();
+                return solicitudReclutamientoRepository
+                        .findByProfesionalDestino_IdProfesionalAndEstadoIgnoreCase(profesionalId, "Enviada")
+                        .stream()
+                        .map(this::toDirectOfferData)
+                        .toList();
         }
 
         private List<CompanyCardData> getUiCompatibleCompaniesMock() {
                 return List.of(
-                                new CompanyCardData("C-01", "Nova Systems", "NS", "https://ui-avatars.com/api/?name=Nova+Systems&background=0f172a&color=ffffff&size=128", "Buscamos perfiles con ganas de aprender en proyectos de producto digital."),
-                                new CompanyCardData("C-02", "Blue Orbit", "BO", "https://ui-avatars.com/api/?name=Blue+Orbit&background=0369a1&color=ffffff&size=128", "Te ofrecemos mentoria, plan de carrera y un equipo colaborativo desde el dia uno."),
-                                new CompanyCardData("C-03", "Pixel Forge", "PF", "https://ui-avatars.com/api/?name=Pixel+Forge&background=7c3aed&color=ffffff&size=128", "Queremos talento para crecer en frontend moderno y buenas practicas de desarrollo.")
+                                new CompanyCardData(1L, "Nova Systems", "Producto digital", "NS", "https://ui-avatars.com/api/?name=Nova+Systems&background=0f172a&color=ffffff&size=128", "Buscamos perfiles con ganas de aprender en proyectos de producto digital."),
+                                new CompanyCardData(2L, "Blue Orbit", "Consultoria", "BO", "https://ui-avatars.com/api/?name=Blue+Orbit&background=0369a1&color=ffffff&size=128", "Te ofrecemos mentoria, plan de carrera y un equipo colaborativo desde el dia uno."),
+                                new CompanyCardData(3L, "Pixel Forge", "Frontend", "PF", "https://ui-avatars.com/api/?name=Pixel+Forge&background=7c3aed&color=ffffff&size=128", "Queremos talento para crecer en frontend moderno y buenas practicas de desarrollo.")
                 );
         }
 
-        private List<CompanyCardData> getUiDirectOffersMock() {
+        private List<DirectOfferCardData> getUiDirectOffersMock() {
                 return List.of(
-                                new CompanyCardData("O-11", "CloudMint", "CM", "https://ui-avatars.com/api/?name=CloudMint&background=16a34a&color=ffffff&size=128", "Te hemos preseleccionado para una posicion con onboarding estructurado y soporte continuo."),
-                                new CompanyCardData("O-12", "Data Harbor", "DH", "https://ui-avatars.com/api/?name=Data+Harbor&background=ea580c&color=ffffff&size=128", "Oferta directa con acompanamiento tecnico, certificaciones y crecimiento por objetivos."),
-                                new CompanyCardData("O-13", "Tech Avenue", "TA", "https://ui-avatars.com/api/?name=Tech+Avenue&background=1d4ed8&color=ffffff&size=128", "Nos interesa tu perfil para una vacante con revision semanal y roadmap de aprendizaje.")
+                                new DirectOfferCardData(null, "CloudMint", "CM", "https://ui-avatars.com/api/?name=CloudMint&background=16a34a&color=ffffff&size=128", "Te hemos preseleccionado para una posicion con onboarding estructurado y soporte continuo."),
+                                new DirectOfferCardData(null, "Data Harbor", "DH", "https://ui-avatars.com/api/?name=Data+Harbor&background=ea580c&color=ffffff&size=128", "Oferta directa con acompanamiento tecnico, certificaciones y crecimiento por objetivos."),
+                                new DirectOfferCardData(null, "Tech Avenue", "TA", "https://ui-avatars.com/api/?name=Tech+Avenue&background=1d4ed8&color=ffffff&size=128", "Nos interesa tu perfil para una vacante con revision semanal y roadmap de aprendizaje.")
                 );
         }
 
-    public record SectionData(String title, List<ItemData> items) {
-    }
-
-    public record GroupData(String title, List<ItemData> items) {
-    }
-
-    public record ItemData(String id, String name, String description) {
-    }
-
-                public record OrgSpecialtyColumnData(String specialty, String openPositions, List<OrgCandidateData> profiles) {
-                }
-
-                public record OrgCandidateData(String id, String fullName, String summary, String availability, String matchScore) {
-                }
-
-        public record CompanyCardData(String id, String name, String initials, String logoUrl, String message) {
+        public record SectionData(String title, List<ItemData> items) {
         }
 
-    public record SummaryData(String label, String value) {
-    }
+        public record GroupData(String title, List<ItemData> items) {
+        }
+
+        public record ItemData(String id, String name, String description) {
+        }
+
+                                public record OrgSpecialtyColumnData(String specialty, String openPositions, List<OrgCandidateData> profiles) {
+                                }
+
+                                public record OrgCandidateData(String id, String fullName, String summary, String availability, String matchScore, boolean interesado) {
+                                }
+
+                public record CompanyCardData(Long empresaId, String name, String sector, String initials, String logoUrl, String message) {
+                }
+
+                public record DirectOfferCardData(Long requestId, String name, String initials, String logoUrl, String message) {
+                }
+
+                public record UiProfesionalOptionData(Long id, String label) {
+                }
+
+                public record OrgAcceptedSolicitudData(Long requestId, String fechaSolicitud, String puesto, String profesionalNombre, String profesionalEmail) {
+                }
+
+                public record OrgFinalizedSolicitudData(String fechaFinalizacion, String profesionalNombre, String profesionalEmail) {
+                }
+
+        public record SummaryData(String label, String value) {
+        }
+
+                private List<UiProfesionalOptionData> getProfesionalesUiOptions() {
+                        return profesionalTICRepository.findAll().stream()
+                                .map(this::toUiOption)
+                                .toList();
+                }
+
+                private UiProfesionalOptionData toUiOption(ProfesionalTIC profesional) {
+                        String nombre = sanitizeText(profesional.getNombre(), "UI");
+                        String email = sanitizeText(profesional.getEmail(), "sin correo");
+                        return new UiProfesionalOptionData(profesional.getIdProfesional(), nombre + " - " + email);
+                }
+
+                private DirectOfferCardData toDirectOfferData(SolicitudReclutamiento solicitud) {
+                        Empresa empresa = solicitud.getEmpresa();
+                        PerfilPuesto perfil = solicitud.getPerfilPuesto();
+                        String name = empresa == null ? "Empresa" : sanitizeText(empresa.getNombre(), "Empresa");
+                        String initials = buildInitials(name);
+                        String logoUrl = buildAvatarUrl(name);
+                        String message = buildDirectOfferMessage(perfil, solicitud.getObservaciones());
+                        return new DirectOfferCardData(solicitud.getIdSolicitud(), name, initials, logoUrl, message);
+                }
+
+                private CompanyCardData toCompanyCardData(UsuarioApp usuario) {
+                        Empresa empresa = usuario.getEmpresa();
+                        String name = empresa == null ? "Empresa" : sanitizeText(empresa.getNombre(), "Empresa");
+                        String sector = buildCompanySector(usuario);
+                        String initials = buildInitials(name);
+                        String logoUrl = resolveCompanyLogo(usuario.getLogoOrgPath(), name);
+                        String message = buildCompanyMessage(usuario);
+                        Long empresaId = empresa == null ? null : empresa.getIdEmpresa();
+                        return new CompanyCardData(empresaId, name, sector, initials, logoUrl, message);
+                }
+
+                private OrgAcceptedSolicitudData toAcceptedData(SolicitudReclutamiento solicitud) {
+                        PerfilPuesto perfil = solicitud.getPerfilPuesto();
+                        String puesto = perfil == null ? "Puesto no definido" : sanitizeText(perfil.getTitulo(), "Puesto no definido");
+                        ProfesionalTIC profesional = solicitud.getProfesionalDestino();
+                        String nombre = profesional == null ? "UI" : sanitizeText(profesional.getNombre(), "UI");
+                        String email = profesional == null ? "sin correo" : sanitizeText(profesional.getEmail(), "sin correo");
+                        return new OrgAcceptedSolicitudData(solicitud.getIdSolicitud(), solicitud.getFechaSolicitud(), puesto, nombre, email);
+                }
+
+                private OrgCandidateData toOrgCandidateData(ProfesionalTIC profesional, boolean interesado) {
+                        PerfilProfesional perfil = profesional == null ? null : profesional.getPerfilProfesional();
+                        Long rawId = profesional == null ? null : profesional.getIdProfesional();
+                        if (rawId == null) {
+                                return null;
+                        }
+                        String id = rawId.toString();
+                        String nombre = profesional == null
+                                ? "UI"
+                                : sanitizeText(profesional.getNombre(), "UI");
+                        String resumen = buildOrgProfileSummary(perfil);
+                        String disponibilidad = perfil == null
+                                ? "N/A"
+                                : sanitizeText(perfil.getDisponibilidad(), "N/A");
+                        String match = buildMatchScore(rawId);
+                        return new OrgCandidateData(id, nombre, resumen, disponibilidad, match, interesado);
+                }
+
+                private OrgFinalizedSolicitudData toFinalizedData(SolicitudReclutamiento solicitud) {
+                        ProfesionalTIC profesional = solicitud.getProfesionalDestino();
+                        String nombre = profesional == null ? "UI" : sanitizeText(profesional.getNombre(), "UI");
+                        String email = profesional == null ? "sin correo" : sanitizeText(profesional.getEmail(), "sin correo");
+                        String fecha = sanitizeText(solicitud.getFechaFinalizacion(), solicitud.getFechaSolicitud());
+                        return new OrgFinalizedSolicitudData(fecha, nombre, email);
+                }
+
+                private String buildDirectOfferMessage(PerfilPuesto perfil, String observaciones) {
+                        String descripcion = perfil == null ? "" : sanitizeText(perfil.getDescripcion(), "");
+                        String obs = sanitizeText(observaciones, "");
+                        if (!descripcion.isEmpty() && !obs.isEmpty()) {
+                                return descripcion + " | " + obs;
+                        }
+                        return !descripcion.isEmpty() ? descripcion : obs;
+                }
+
+                private String buildCompanyMessage(UsuarioApp usuario) {
+                        if (usuario == null) {
+                                return "Empresa interesada en perfiles como el tuyo.";
+                        }
+                        String descripcion = sanitizeText(usuario.getDescripcionOrg(), "");
+                        if (!descripcion.isEmpty()) {
+                                return descripcion;
+                        }
+                        String perfiles = sanitizeText(usuario.getPerfilesBuscadosOrg(), "");
+                        if (!perfiles.isEmpty()) {
+                                return "Buscamos perfiles: " + perfiles;
+                        }
+                        return "Empresa interesada en perfiles como el tuyo.";
+                }
+
+                private String buildCompanySector(UsuarioApp usuario) {
+                        if (usuario == null) {
+                                return "General";
+                        }
+                        String perfiles = sanitizeText(usuario.getPerfilesBuscadosOrg(), "");
+                        if (!perfiles.isEmpty()) {
+                                return perfiles;
+                        }
+                        String descripcion = sanitizeText(usuario.getDescripcionOrg(), "");
+                        if (!descripcion.isEmpty()) {
+                                return descripcion;
+                        }
+                        return "General";
+                }
+
+                private String resolveCompanyLogo(String logoOrgPath, String name) {
+                        String clean = sanitizeText(logoOrgPath, "");
+                        if (!clean.isEmpty()) {
+                                return clean;
+                        }
+                        return buildAvatarUrl(name);
+                }
+
+                private String buildOrgProfileSummary(PerfilProfesional perfil) {
+                        if (perfil == null) {
+                                return "Perfil sin detalles";
+                        }
+                        StringBuilder builder = new StringBuilder();
+                        appendSimpleSummary(builder, sanitizeText(perfil.getEspecialidad(), ""));
+                        appendSimpleSummary(builder, sanitizeText(perfil.getTecnologias(), ""));
+                        appendSimpleSummary(builder, sanitizeText(perfil.getPreferencias(), ""));
+                        return builder.length() == 0 ? "Perfil sin detalles" : builder.toString();
+                }
+
+                private void appendSimpleSummary(StringBuilder builder, String value) {
+                        if (value == null || value.isBlank()) {
+                                return;
+                        }
+                        if (builder.length() > 0) {
+                                builder.append(" | ");
+                        }
+                        builder.append(value);
+                }
+
+                private String buildMatchScore(Long id) {
+                        if (id == null) {
+                                return "90%";
+                        }
+                        int score = 80 + (int) (id % 20);
+                        return score + "%";
+                }
+
+                private String buildDescripcionOferta(String descripcion,
+                                                      String empresa,
+                                                      String sector,
+                                                      String rangoSalarial,
+                                                      String duracion,
+                                                      String idioma) {
+                        String base = sanitizeText(descripcion, "");
+                        StringBuilder extra = new StringBuilder();
+                        appendWithSeparator(extra, "Empresa cliente", empresa);
+                        appendWithSeparator(extra, "Sector", sector);
+                        appendWithSeparator(extra, "Rango salarial", rangoSalarial);
+                        appendWithSeparator(extra, "Duracion", duracion);
+                        appendWithSeparator(extra, "Idioma", idioma);
+                        if (extra.length() == 0) {
+                                return base.isEmpty() ? "" : base;
+                        }
+                        if (base.isEmpty()) {
+                                return extra.toString();
+                        }
+                        return base + " | " + extra;
+                }
+
+                private String buildObservacionesSolicitud(String empresa,
+                                                           String sector,
+                                                           String rangoSalarial,
+                                                           String duracion,
+                                                           String idioma,
+                                                           String filtroTecnico,
+                                                           String filtroRemoto) {
+                        StringBuilder builder = new StringBuilder();
+                        appendWithSeparator(builder, "Empresa cliente", empresa);
+                        appendWithSeparator(builder, "Sector", sector);
+                        appendWithSeparator(builder, "Rango salarial", rangoSalarial);
+                        appendWithSeparator(builder, "Duracion", duracion);
+                        appendWithSeparator(builder, "Idioma", idioma);
+                        if (filtroTecnico != null) {
+                                appendWithSeparator(builder, "Filtro tecnico", "Si");
+                        }
+                        if (filtroRemoto != null) {
+                                appendWithSeparator(builder, "Remoto", "Si");
+                        }
+                        return builder.toString();
+                }
+
+                private void appendWithSeparator(StringBuilder builder, String label, String value) {
+                        String clean = sanitizeText(value, "");
+                        if (clean.isEmpty()) {
+                                return;
+                        }
+                        if (builder.length() > 0) {
+                                builder.append(" | ");
+                        }
+                        builder.append(label).append(": ").append(clean);
+                }
+
+                private String buildInitials(String value) {
+                        if (value == null || value.isBlank()) {
+                                return "--";
+                        }
+                        String[] parts = value.trim().split("\\s+");
+                        if (parts.length == 1) {
+                                return parts[0].substring(0, Math.min(2, parts[0].length())).toUpperCase();
+                        }
+                        String first = parts[0].substring(0, 1);
+                        String second = parts[1].substring(0, 1);
+                        return (first + second).toUpperCase();
+                }
+
+                private String buildAvatarUrl(String name) {
+                        String safeName = name == null ? "Empresa" : name.trim().replace(" ", "+");
+                        return "https://ui-avatars.com/api/?name=" + safeName + "&background=0f172a&color=ffffff&size=128";
+                }
+
+                private UsuarioApp getUsuarioAutenticado() {
+                        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+                        if (authentication == null || !authentication.isAuthenticated()) {
+                                return null;
+                        }
+                        String email = authentication.getName();
+                        if (email == null || "anonymousUser".equalsIgnoreCase(email)) {
+                                return null;
+                        }
+                        try {
+                                return usuarioAppService.getByEmail(email);
+                        } catch (Exception ex) {
+                                return null;
+                        }
+                }
+
+                private String sanitizeText(String value, String fallback) {
+                        if (value == null) {
+                                return fallback;
+                        }
+                        String clean = value.trim();
+                        return clean.isEmpty() ? fallback : clean;
+                }
+
+                private void populateOrgFormOptions(Model model) {
+                        model.addAttribute("profesionalesDisponibles", getProfesionalesUiOptions());
+                        model.addAttribute("sectorOptions", List.of(
+                                        "Fintech",
+                                        "Healthtech",
+                                        "Retail",
+                                        "Industria"
+                        ));
+                        model.addAttribute("rangoOptions", List.of(
+                                        "30K - 40K",
+                                        "40K - 55K",
+                                        "55K - 70K",
+                                        "70K+"
+                        ));
+                        model.addAttribute("duracionOptions", List.of(
+                                        "1 mes",
+                                        "2 meses",
+                                        "3 meses",
+                                        "6 meses"
+                        ));
+                        model.addAttribute("idiomaOptions", List.of(
+                                        "Espanol",
+                                        "Ingles B2",
+                                        "Ingles C1"
+                        ));
+                }
 
         private String obtenerEmailUsuarioLogado() {
                 Authentication authentication = SecurityContextHolder.getContext().getAuthentication();

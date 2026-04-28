@@ -53,6 +53,19 @@ public class SolicitudReclutamiento {
     @JoinColumn(name = "perfil_puesto_id", nullable = false)
     private PerfilPuesto perfilPuesto;
 
+    /*
+     * Profesional destinatario de la solicitud.
+     */
+    @ManyToOne
+    @JoinColumn(name = "profesional_destino_id", nullable = false)
+    private ProfesionalTIC profesionalDestino;
+
+    /*
+     * Fecha en la que la solicitud se finaliza.
+     */
+    @Column(nullable = true)
+    private String fechaFinalizacion;
+
     public SolicitudReclutamiento() {
     }
 
@@ -102,5 +115,21 @@ public class SolicitudReclutamiento {
 
     public void setPerfilPuesto(PerfilPuesto perfilPuesto) {
         this.perfilPuesto = perfilPuesto;
+    }
+
+    public ProfesionalTIC getProfesionalDestino() {
+        return profesionalDestino;
+    }
+
+    public void setProfesionalDestino(ProfesionalTIC profesionalDestino) {
+        this.profesionalDestino = profesionalDestino;
+    }
+
+    public String getFechaFinalizacion() {
+        return fechaFinalizacion;
+    }
+
+    public void setFechaFinalizacion(String fechaFinalizacion) {
+        this.fechaFinalizacion = fechaFinalizacion;
     }
 }
