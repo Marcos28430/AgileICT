@@ -1,0 +1,15 @@
+# Maven / Java build outputs
+**/target/
+
+# Node / frontend
+**/node_modules/
+
+# IDEs
+.vscode/
+.idea/
+*.iml
+
+# OS / misc
+.DS_Store
+Thumbs.db
+*.log
