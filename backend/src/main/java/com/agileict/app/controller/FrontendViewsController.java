@@ -29,6 +29,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -372,10 +373,102 @@ public class FrontendViewsController {
         if (isUI) {
             return "redirect:/dashboard-ui";
         }
-        
-        populateOrgFormOptions(model);
+
+                populateOrgCandidateSearchOptions(model);
+                model.addAttribute("emailUsuario", obtenerEmailUsuarioLogado());
         return "pages/formulario";
     }
+
+                @PostMapping("/formulario/buscar")
+                public String buscarCandidatos(@RequestParam String posicion,
+                                               @RequestParam String especialidad,
+                                               @RequestParam String tecnologiasClave,
+                                               @RequestParam(required = false) String disponibilidad,
+                                               @RequestParam(required = false) String descripcion,
+                                               @RequestParam(required = false) String filtroRemoto,
+                                               RedirectAttributes redirectAttributes) {
+                        UsuarioApp usuario = getUsuarioAutenticado();
+                        if (usuario == null || usuario.getUserType() != UserType.ORG || usuario.getEmpresa() == null) {
+                                return "redirect:/dashboard";
+                        }
+
+                        String cleanEspecialidad = sanitizeText(especialidad, "");
+                        String cleanTecnologias = sanitizeText(tecnologiasClave, "");
+                        if (cleanEspecialidad.isEmpty() || cleanTecnologias.isEmpty()) {
+                                redirectAttributes.addFlashAttribute("busquedaError", "Indica especialidad y tecnologias clave para buscar candidatos.");
+                                return "redirect:/formulario";
+                        }
+
+                        PerfilPuesto perfilPuesto = new PerfilPuesto();
+                        perfilPuesto.setTitulo(sanitizeText(posicion, "Puesto"));
+                        perfilPuesto.setDescripcion(sanitizeText(descripcion, ""));
+                        perfilPuesto.setEspecialidad(cleanEspecialidad);
+                        perfilPuesto.setTecnologiasClave(cleanTecnologias);
+                        perfilPuesto.setModalidad(filtroRemoto != null ? "Remoto" : "Hibrido");
+                        perfilPuesto.setTipoIncorporacion(sanitizeText(disponibilidad, ""));
+                        perfilPuesto.setExperienciaMinima("N/A");
+
+                        PerfilPuesto saved = perfilPuestoRepository.save(perfilPuesto);
+                        redirectAttributes.addFlashAttribute("busquedaOk", "Perfil guardado. Mostrando candidatos afines.");
+                        return "redirect:/formulario/resultados?perfilPuestoId=" + saved.getIdPerfilPuesto();
+                }
+
+                @GetMapping("/formulario/resultados")
+                public String formularioResultados(@RequestParam Long perfilPuestoId,
+                                                   Model model,
+                                                   RedirectAttributes redirectAttributes) {
+                        UsuarioApp usuario = getUsuarioAutenticado();
+                        if (usuario == null || usuario.getUserType() != UserType.ORG || usuario.getEmpresa() == null) {
+                                return "redirect:/dashboard";
+                        }
+
+                        PerfilPuesto perfilPuesto = perfilPuestoRepository.findById(perfilPuestoId).orElse(null);
+                        if (perfilPuesto == null) {
+                                redirectAttributes.addFlashAttribute("busquedaError", "No se encontro el perfil de puesto.");
+                                return "redirect:/formulario";
+                        }
+
+                        model.addAttribute("perfilPuesto", perfilPuesto);
+                        model.addAttribute("candidatos", getOrgCandidateMatches(perfilPuesto));
+                        model.addAttribute("emailUsuario", obtenerEmailUsuarioLogado());
+                        return "pages/formulario-resultados";
+                }
+
+                @PostMapping("/formulario/enviar")
+                public String enviarSolicitudDesdeBusqueda(@RequestParam Long perfilPuestoId,
+                                                           @RequestParam Long profesionalId,
+                                                           RedirectAttributes redirectAttributes) {
+                        UsuarioApp usuario = getUsuarioAutenticado();
+                        if (usuario == null || usuario.getUserType() != UserType.ORG || usuario.getEmpresa() == null) {
+                                return "redirect:/dashboard";
+                        }
+
+                        PerfilPuesto perfilPuesto = perfilPuestoRepository.findById(perfilPuestoId).orElse(null);
+                        if (perfilPuesto == null) {
+                                redirectAttributes.addFlashAttribute("enviarError", "El perfil de puesto ya no esta disponible.");
+                                return "redirect:/formulario";
+                        }
+
+                        ProfesionalTIC profesionalDestino = profesionalTICRepository.findById(profesionalId).orElse(null);
+                        if (profesionalDestino == null) {
+                                redirectAttributes.addFlashAttribute("enviarError", "El profesional ya no esta disponible.");
+                                return "redirect:/formulario/resultados?perfilPuestoId=" + perfilPuestoId;
+                        }
+
+                        Empresa empresaOrigen = usuario.getEmpresa();
+                        SolicitudReclutamiento solicitud = new SolicitudReclutamiento();
+                        solicitud.setEmpresa(empresaOrigen);
+                        solicitud.setPerfilPuesto(perfilPuesto);
+                        solicitud.setProfesionalDestino(profesionalDestino);
+                        solicitud.setFechaSolicitud(LocalDate.now().toString());
+                        solicitud.setEstado("Enviada");
+                        int affinity = calculateAffinityScore(perfilPuesto, profesionalDestino);
+                        solicitud.setObservaciones("Solicitud enviada desde busqueda | Afinidad: " + affinity + "%");
+                        solicitudReclutamientoRepository.save(solicitud);
+
+                        redirectAttributes.addFlashAttribute("enviarOk", "Solicitud enviada a " + sanitizeText(profesionalDestino.getNombre(), "UI") + ".");
+                        return "redirect:/formulario/resultados?perfilPuestoId=" + perfilPuestoId;
+                }
 
     // --- NUEVO: MÉTODO POST PARA PROCESAR EL FORMULARIO ---
         @PostMapping("/formulario")
@@ -617,6 +710,15 @@ public class FrontendViewsController {
                 }
 
                 public record UiProfesionalOptionData(Long id, String label) {
+                }
+
+                public record OrgCandidateMatchData(Long id,
+                                                   String fullName,
+                                                   String specialty,
+                                                   String technologies,
+                                                   String availability,
+                                                   String modalidad,
+                                                   int affinityScore) {
                 }
 
                 public record OrgAcceptedSolicitudData(Long requestId, String fechaSolicitud, String puesto, String profesionalNombre, String profesionalEmail) {
@@ -894,6 +996,171 @@ public class FrontendViewsController {
                                         "Ingles B2",
                                         "Ingles C1"
                         ));
+                }
+
+                private void populateOrgCandidateSearchOptions(Model model) {
+                        model.addAttribute("especialidadOptions", List.of(
+                                "Backend",
+                                "Frontend",
+                                "Data Engineering",
+                                "Cloud",
+                                "QA",
+                                "DevOps",
+                                "Ciberseguridad",
+                                "Mobile",
+                                "Full Stack",
+                                "Redes"
+                        ));
+                        model.addAttribute("disponibilidadOptions", List.of(
+                                "Inmediata",
+                                "15 dias",
+                                "1 mes",
+                                "30 dias"
+                        ));
+                }
+
+                private List<OrgCandidateMatchData> getOrgCandidateMatches(PerfilPuesto perfilPuesto) {
+                        List<ProfesionalTIC> profesionales = profesionalTICRepository.findAll();
+                        if (profesionales.isEmpty()) {
+                                return List.of();
+                        }
+
+                        return profesionales.stream()
+                                .filter(profesional -> profesional != null && profesional.getIdProfesional() != null)
+                                .filter(profesional -> {
+                                        PerfilProfesional perfil = profesional.getPerfilProfesional();
+                                        return perfil == null || !Boolean.FALSE.equals(perfil.getVisible());
+                                })
+                                .map(profesional -> toOrgCandidateMatchData(profesional, perfilPuesto))
+                                .sorted(Comparator.comparingInt(OrgCandidateMatchData::affinityScore).reversed())
+                                .toList();
+                }
+
+                private OrgCandidateMatchData toOrgCandidateMatchData(ProfesionalTIC profesional, PerfilPuesto perfilPuesto) {
+                        PerfilProfesional perfil = profesional.getPerfilProfesional();
+                        String fullName = sanitizeText(profesional.getNombre(), "UI");
+                        String specialty = perfil == null ? "General" : sanitizeText(perfil.getEspecialidad(), "General");
+                        String technologies = perfil == null ? "" : sanitizeText(perfil.getTecnologias(), "");
+                        String availability = perfil == null ? "N/A" : sanitizeText(perfil.getDisponibilidad(), "N/A");
+                        String modalidad = sanitizeText(profesional.getModalidad(), "N/A");
+                        int score = calculateAffinityScore(perfilPuesto, profesional);
+                        return new OrgCandidateMatchData(profesional.getIdProfesional(), fullName, specialty, technologies, availability, modalidad, score);
+                }
+
+                private int calculateAffinityScore(PerfilPuesto perfilPuesto, ProfesionalTIC profesional) {
+                        if (perfilPuesto == null || profesional == null) {
+                                return 0;
+                        }
+
+                        PerfilProfesional perfilProfesional = profesional.getPerfilProfesional();
+
+                        String jobSpecialty = normalizeText(sanitizeText(perfilPuesto.getEspecialidad(), ""));
+                        String jobTechRaw = sanitizeText(perfilPuesto.getTecnologiasClave(), "");
+                        String requiredAvailability = normalizeText(sanitizeText(perfilPuesto.getTipoIncorporacion(), ""));
+                        boolean wantsRemote = "remoto".equalsIgnoreCase(normalizeText(sanitizeText(perfilPuesto.getModalidad(), "")));
+
+                        String profSpecialty = normalizeText(sanitizeText(perfilProfesional == null ? null : perfilProfesional.getEspecialidad(), ""));
+                        String profTech = normalizeText(sanitizeText(perfilProfesional == null ? null : perfilProfesional.getTecnologias(), ""));
+                        String profAvailability = normalizeText(sanitizeText(perfilProfesional == null ? null : perfilProfesional.getDisponibilidad(), ""));
+                        String profPreferencias = normalizeText(sanitizeText(perfilProfesional == null ? null : perfilProfesional.getPreferencias(), ""));
+                        String profModalidad = normalizeText(sanitizeText(profesional.getModalidad(), ""));
+
+                        int specialtyScore = 0;
+                        if (!jobSpecialty.isEmpty() && !profSpecialty.isEmpty()) {
+                                if (jobSpecialty.equals(profSpecialty)) {
+                                        specialtyScore = 55;
+                                } else if (profSpecialty.contains(jobSpecialty) || jobSpecialty.contains(profSpecialty)) {
+                                        specialtyScore = 40;
+                                }
+                        }
+
+                        int techScore = 0;
+                        List<String> wantedTech = splitTechTokens(jobTechRaw);
+                        if (!wantedTech.isEmpty() && !profTech.isEmpty()) {
+                                int matched = 0;
+                                for (String token : wantedTech) {
+                                        String norm = normalizeText(token);
+                                        if (!norm.isEmpty() && profTech.contains(norm)) {
+                                                matched++;
+                                        }
+                                }
+                                techScore = Math.round(35f * matched / wantedTech.size());
+                        }
+
+                        int remoteScore = 0;
+                        if (wantsRemote) {
+                                boolean profIsRemote = profModalidad.contains("remoto") || profPreferencias.contains("remoto");
+                                remoteScore = profIsRemote ? 7 : 0;
+                        }
+
+                        int availabilityScore = 0;
+                        if (!requiredAvailability.isEmpty()) {
+                                int requiredRank = availabilityRank(requiredAvailability);
+                                int profRank = availabilityRank(profAvailability);
+                                int delta = profRank - requiredRank;
+                                if (delta <= 0) {
+                                        availabilityScore = 3;
+                                } else if (delta == 1) {
+                                        availabilityScore = 1;
+                                }
+                        }
+
+                        int total = specialtyScore + techScore + remoteScore + availabilityScore;
+                        if (total < 0) {
+                                return 0;
+                        }
+                        return Math.min(total, 100);
+                }
+
+                private List<String> splitTechTokens(String tecnologiasClave) {
+                        if (tecnologiasClave == null) {
+                                return List.of();
+                        }
+                        String[] parts = tecnologiasClave.split(",");
+                        List<String> tokens = new ArrayList<>();
+                        for (String part : parts) {
+                                if (part == null) {
+                                        continue;
+                                }
+                                String token = part.trim();
+                                if (!token.isEmpty()) {
+                                        tokens.add(token);
+                                }
+                        }
+                        return tokens;
+                }
+
+                private int availabilityRank(String value) {
+                        String clean = normalizeText(sanitizeText(value, ""));
+                        if (clean.contains("inmediata")) {
+                                return 0;
+                        }
+                        if (clean.contains("15")) {
+                                return 1;
+                        }
+                        if (clean.contains("30")) {
+                                return 2;
+                        }
+                        if (clean.contains("1 mes") || clean.contains("un mes") || clean.contains("mes")) {
+                                return 2;
+                        }
+                        return 99;
+                }
+
+                private String normalizeText(String value) {
+                        if (value == null) {
+                                return "";
+                        }
+                        return value
+                                .trim()
+                                .toLowerCase()
+                                .replace("á", "a")
+                                .replace("é", "e")
+                                .replace("í", "i")
+                                .replace("ó", "o")
+                                .replace("ú", "u")
+                                .replace("ü", "u")
+                                .replace("ñ", "n");
                 }
 
         private String obtenerEmailUsuarioLogado() {
